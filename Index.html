@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0F1B2D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Waypoint — Tour Guide Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style>
+/* ============================= TOKENS ============================= */
+:root{
+  --bg:#F3F5F9;
+  --bg-alt:#E9EDF3;
+  --surface:rgba(255,255,255,0.72);
+  --surface-solid:#FFFFFF;
+  --surface-border:rgba(15,27,45,0.08);
+  --ink:#12192A;
+  --ink-soft:#5B6779;
+  --ink-faint:#8B96A6;
+  --navy:#0F1B2D;
+  --navy-soft:#182740;
+  --navy-softer:#22334F;
+  --brass:#B8863E;
+  --brass-light:#D9A85C;
+  --brass-glow:rgba(184,134,62,0.18);
+  --teal:#1B4B43;
+  --teal-light:#2F6E5F;
+  --danger:#B14B4B;
+  --danger-soft:rgba(177,75,75,0.1);
+  --shadow-sm:0 2px 10px rgba(15,27,45,0.06);
+  --shadow-md:0 10px 30px rgba(15,27,45,0.10);
+  --shadow-lg:0 24px 60px rgba(15,27,45,0.18);
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:11px;
+  --ease:cubic-bezier(.22,.9,.32,1);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 620px at 82% -8%, rgba(184,134,62,0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(27,75,67,0.08), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Fraunces',serif;letter-spacing:-0.01em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+::selection{background:var(--brass-glow);}
+button{font-family:inherit;}
+a{color:inherit;}
+input,textarea,select{font-family:inherit;color:inherit;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:rgba(15,27,45,0.15);border-radius:20px;}
+::-webkit-scrollbar-track{background:transparent;}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+/* ============================= LAYOUT SHELL ============================= */
+#shell{display:flex; min-height:100vh;}
+
+/* ---- Sidebar (desktop) ---- */
+#sidebar{
+  width:250px; flex-shrink:0;
+  background:linear-gradient(180deg,var(--navy) 0%, var(--navy-soft) 100%);
+  color:#EDEFF3;
+  display:flex; flex-direction:column;
+  padding:26px 18px;
+  position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:10px; padding:4px 8px 28px;}
+.brand-mark{
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg,var(--brass-light),var(--brass));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px rgba(184,134,62,0.4);
+  flex-shrink:0;
+}
+.brand-name{font-family:'Fraunces',serif; font-size:19px; font-weight:600; letter-spacing:-0.01em;}
+.brand-sub{font-size:10.5px; color:#8FA0BC; text-transform:uppercase; letter-spacing:0.14em; margin-top:1px;}
+
+.nav-group{display:flex; flex-direction:column; gap:3px; margin-bottom:8px;}
+.nav-item{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 13px; border-radius:12px;
+  color:#B7C2D4; font-size:14.5px; font-weight:500;
+  cursor:pointer; border:none; background:transparent; text-align:left; width:100%;
+  transition:background .18s var(--ease), color .18s var(--ease);
+  position:relative;
+}
+.nav-item svg{width:18px; height:18px; flex-shrink:0; opacity:0.85;}
+.nav-item:hover{background:rgba(255,255,255,0.06); color:#fff;}
+.nav-item.active{background:rgba(184,134,62,0.16); color:#F3D9AC;}
+.nav-item.active svg{opacity:1;}
+.nav-item.active::before{
+  content:''; position:absolute; left:-18px; top:8px; bottom:8px; width:3px;
+  background:var(--brass-light); border-radius:0 4px 4px 0;
+}
+
+.sidebar-footer{margin-top:auto; padding-top:16px;}
+.route-mini{padding:14px 14px 16px; border-radius:14px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.07);}
+.route-mini-label{font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:#7C89A0; margin-bottom:8px;}
+.route-mini-stat{display:flex; justify-content:space-between; font-size:13px; color:#D8DEE9; margin-top:4px;}
+.route-mini-stat b{color:#F3D9AC; font-family:'JetBrains Mono',monospace; font-weight:500;}
+
+/* ---- Main column ---- */
+#main{flex:1; min-width:0; display:flex; flex-direction:column; min-height:100vh;}
+#topbar{
+  display:flex; align-items:center; gap:14px;
+  padding:20px 34px; position:sticky; top:0; z-index:20;
+  backdrop-filter:blur(16px) saturate(1.4);
+  background:rgba(243,245,249,0.78);
+  border-bottom:1px solid var(--surface-border);
+}
+.search-wrap{
+  flex:1; max-width:420px; display:flex; align-items:center; gap:10px;
+  background:var(--surface-solid); border:1px solid var(--surface-border);
+  border-radius:12px; padding:10px 14px; box-shadow:var(--shadow-sm);
+  cursor:pointer; transition:box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.search-wrap:hover{border-color:rgba(184,134,62,0.35);}
+.search-wrap svg{width:16px; height:16px; color:var(--ink-faint); flex-shrink:0;}
+.search-wrap span{color:var(--ink-faint); font-size:14px;}
+.kbd-hint{margin-left:auto; font-size:11px; color:var(--ink-faint); background:var(--bg-alt); padding:2px 6px; border-radius:5px; font-family:'JetBrains Mono',monospace;}
+.topbar-spacer{flex:1;}
+.btn-hamburger{display:none;}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:10px 18px; border-radius:12px; border:none; cursor:pointer;
+  font-size:14px; font-weight:600; letter-spacing:-0.005em;
+  transition:transform .15s var(--ease), box-shadow .2s var(--ease), background .18s var(--ease);
+  white-space:nowrap;
+}
+.btn:active{transform:scale(0.97);}
+.btn svg{width:15px; height:15px;}
+.btn-primary{background:linear-gradient(135deg,var(--brass-light),var(--brass)); color:#28190A; box-shadow:0 6px 18px rgba(184,134,62,0.35);}
+.btn-primary:hover{box-shadow:0 8px 22px rgba(184,134,62,0.48);}
+.btn-ghost{background:transparent; color:var(--ink-soft); border:1px solid var(--surface-border);}
+.btn-ghost:hover{background:var(--surface-solid); color:var(--ink);}
+.btn-dark{background:var(--navy); color:#fff;}
+.btn-dark:hover{background:var(--navy-soft);}
+.btn-danger{background:var(--danger-soft); color:var(--danger);}
+.btn-danger:hover{background:rgba(177,75,75,0.18);}
+.btn-icon{padding:9px; border-radius:10px;}
+.btn-sm{padding:7px 12px; font-size:12.5px; border-radius:9px;}
+
+#view{flex:1; padding:28px 34px 90px; animation:viewIn .38s var(--ease);}
+@keyframes viewIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+/* ============================= DASHBOARD ============================= */
+.page-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:14px;}
+.page-title{font-size:30px; font-weight:600; margin:0 0 4px;}
+.page-sub{color:var(--ink-soft); font-size:14.5px; margin:0;}
+
+.filter-row{display:flex; align-items:center; gap:8px; margin-bottom:22px; flex-wrap:wrap;}
+.chip{
+  padding:7px 14px; border-radius:20px; font-size:13px; font-weight:500;
+  background:var(--surface-solid); border:1px solid var(--surface-border); color:var(--ink-soft);
+  cursor:pointer; transition:all .16s var(--ease); display:inline-flex; align-items:center; gap:6px;
+}
+.chip:hover{border-color:var(--brass);}
+.chip.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+.chip svg{width:12px; height:12px;}
+.sort-select{
+  margin-left:auto; padding:8px 12px; border-radius:10px; border:1px solid var(--surface-border);
+  background:var(--surface-solid); font-size:13px; color:var(--ink-soft); cursor:pointer;
+}
+
+.tour-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:18px;}
+.tour-card{
+  background:var(--surface); backdrop-filter:blur(10px);
+  border:1px solid var(--surface-border); border-radius:var(--radius-lg);
+  padding:22px; cursor:pointer; position:relative; overflow:hidden;
+  box-shadow:var(--shadow-sm); transition:transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+}
+.tour-card:hover{transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:rgba(184,134,62,0.3);}
+.tour-card::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+  background:linear-gradient(135deg, rgba(184,134,62,0.0), rgba(184,134,62,0.0));
+  pointer-events:none;
+}
+.tour-card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.tour-card-name{font-size:19px; font-weight:600; margin:0 0 4px; line-height:1.25;}
+.tour-card-loc{display:flex; align-items:center; gap:5px; color:var(--ink-soft); font-size:13px; margin-bottom:14px;}
+.tour-card-loc svg{width:13px; height:13px; opacity:.7;}
+.fav-btn{background:none; border:none; cursor:pointer; padding:4px; flex-shrink:0; color:var(--ink-faint); transition:color .15s, transform .15s;}
+.fav-btn svg{width:19px; height:19px;}
+.fav-btn.active{color:var(--brass);}
+.fav-btn:active{transform:scale(0.85);}
+.tour-card-badges{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+.badge{padding:4px 10px; border-radius:8px; font-size:11.5px; font-weight:600; letter-spacing:0.01em;}
+.badge-duration{background:rgba(27,75,67,0.1); color:var(--teal);}
+.badge-diff-easy{background:rgba(90,150,90,0.12); color:#3E7A3E;}
+.badge-diff-moderate{background:rgba(184,134,62,0.14); color:#8C6323;}
+.badge-diff-challenging{background:rgba(177,75,75,0.12); color:var(--danger);}
+.tour-card-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; min-height:0;}
+.tag-pill{font-size:11px; padding:3px 9px; border-radius:7px; background:var(--bg-alt); color:var(--ink-soft);}
+.tour-card-foot{display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid var(--surface-border); font-size:12px; color:var(--ink-faint);}
+.stop-count{display:flex; align-items:center; gap:5px;}
+.stop-count svg{width:12px; height:12px;}
+
+.empty-state{
+  text-align:center; padding:80px 20px; color:var(--ink-soft);
+  background:var(--surface); border:1px dashed var(--surface-border); border-radius:var(--radius-lg);
+}
+.empty-state svg{width:52px; height:52px; color:var(--brass); margin-bottom:16px; opacity:0.8;}
+.empty-state h3{margin:0 0 8px; font-size:20px; color:var(--ink);}
+.empty-state p{margin:0 0 20px; font-size:14px;}
+
+/* ============================= MODAL ============================= */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(10,16,28,0.55); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; z-index:200; padding:20px;
+  animation:fadeIn .2s var(--ease);
+}
+@keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+.modal{
+  background:var(--surface-solid); border-radius:var(--radius-lg); padding:28px;
+  width:100%; max-width:460px; box-shadow:var(--shadow-lg);
+  animation:modalIn .28s var(--ease);
+  max-height:88vh; overflow-y:auto;
+}
+@keyframes modalIn{from{opacity:0; transform:translateY(14px) scale(0.98);} to{opacity:1; transform:none;}}
+.modal h2{margin:0 0 20px; font-size:22px;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;}
+.field input[type=text], .field input[type=number], .field input[type=url], .field select, .field textarea{
+  width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--surface-border);
+  background:var(--bg); font-size:14.5px; transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:var(--brass); box-shadow:0 0 0 3px var(--brass-glow);
+}
+.field textarea{resize:vertical; min-height:70px; line-height:1.55;}
+.modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:22px;}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+/* ============================= TOUR EDITOR ============================= */
+.editor-head{
+  background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-lg);
+  padding:24px; margin-bottom:22px; box-shadow:var(--shadow-sm);
+}
+.back-link{display:inline-flex; align-items:center; gap:6px; color:var(--ink-soft); font-size:13px; font-weight:500; background:none; border:none; cursor:pointer; margin-bottom:14px; padding:0;}
+.back-link svg{width:14px; height:14px;}
+.back-link:hover{color:var(--ink);}
+.editor-title-row{display:flex; align-items:flex-start; gap:12px; margin-bottom:14px;}
+.editor-title-input{
+  font-family:'Fraunces',serif; font-size:28px; font-weight:600; border:none; background:none;
+  flex:1; min-width:0; padding:2px 0; border-bottom:2px solid transparent;
+}
+.editor-title-input:focus{outline:none; border-bottom-color:var(--brass);}
+.meta-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px;}
+.meta-field label{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-bottom:5px; font-weight:600;}
+.meta-field input, .meta-field select{
+  width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--surface-border);
+  background:var(--surface-solid); font-size:13.5px;
+}
+.meta-field input:focus, .meta-field select:focus{outline:none; border-color:var(--brass);}
+.editor-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+.tags-editor{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:4px;}
+.tag-pill.removable{display:flex; align-items:center; gap:5px; padding-right:6px;}
+.tag-pill.removable button{background:none; border:none; cursor:pointer; color:var(--ink-faint); padding:0; display:flex;}
+.tag-pill.removable svg{width:10px; height:10px;}
+.tag-add-input{border:1px dashed var(--surface-border); background:none; border-radius:7px; padding:3px 9px; font-size:11px; width:90px;}
+.tag-add-input:focus{outline:none; border-color:var(--brass);}
+
+.editor-body{display:grid; grid-template-columns:290px 1fr; gap:20px; align-items:start;}
+@media (max-width:900px){.editor-body{grid-template-columns:1fr;}}
+
+.stop-rail{
+  background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-lg);
+  padding:14px; box-shadow:var(--shadow-sm); position:sticky; top:96px;
+}
+.stop-rail-head{display:flex; justify-content:space-between; align-items:center; padding:4px 6px 12px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-faint);}
+.stop-list{display:flex; flex-direction:column; gap:6px; min-height:20px;}
+.stop-item{
+  display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:12px;
+  cursor:pointer; border:1px solid transparent; background:var(--surface-solid);
+  transition:background .15s, border-color .15s;
+}
+.stop-item:hover{background:var(--bg-alt);}
+.stop-item.active{background:rgba(184,134,62,0.12); border-color:rgba(184,134,62,0.35);}
+.stop-item .handle{cursor:grab; color:var(--ink-faint); flex-shrink:0; display:flex; touch-action:none;}
+.stop-item .handle svg{width:14px; height:14px;}
+.stop-num{
+  width:24px; height:24px; border-radius:50%; background:var(--navy); color:#F3D9AC;
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
+  font-family:'JetBrains Mono',monospace; flex-shrink:0;
+}
+.stop-item.active .stop-num{background:var(--brass); color:#28190A;}
+.stop-item-info{flex:1; min-width:0;}
+.stop-item-title{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.stop-item-meta{font-size:11px; color:var(--ink-faint); display:flex; gap:8px; margin-top:1px;}
+.stop-item .del-stop{background:none; border:none; color:var(--ink-faint); cursor:pointer; padding:3px; opacity:0; transition:opacity .15s;}
+.stop-item:hover .del-stop{opacity:1;}
+.stop-item .del-stop svg{width:13px; height:13px;}
+.stop-item .del-stop:hover{color:var(--danger);}
+.add-stop-btn{
+  display:flex; align-items:center; justify-content:center; gap:7px; padding:11px; margin-top:8px;
+  border:1.5px dashed var(--surface-border); border-radius:12px; background:none; cursor:pointer;
+  color:var(--ink-soft); font-size:13px; font-weight:600; width:100%; transition:all .15s;
+}
+.add-stop-btn:hover{border-color:var(--brass); color:var(--brass); background:var(--brass-glow);}
+.add-stop-btn svg{width:14px; height:14px;}
+.sortable-ghost{opacity:0.4;}
+.sortable-drag{box-shadow:var(--shadow-md) !important;}
+
+.stop-detail{
+  background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-lg);
+  padding:26px; box-shadow:var(--shadow-sm); min-height:400px;
+}
+.stop-detail-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid var(--surface-border);}
+.stop-title-input{font-family:'Fraunces',serif; font-size:23px; font-weight:600; border:none; background:none; flex:1; min-width:0; padding:2px 0; border-bottom:2px solid transparent;}
+.stop-title-input:focus{outline:none; border-bottom-color:var(--brass);}
+.stop-quick-meta{display:flex; gap:10px; flex-shrink:0; align-items:center;}
+.pri-select{padding:7px 10px; border-radius:9px; border:1px solid var(--surface-border); background:var(--surface-solid); font-size:12.5px; font-weight:600;}
+.time-input-wrap{display:flex; align-items:center; gap:5px; background:var(--surface-solid); border:1px solid var(--surface-border); border-radius:9px; padding:6px 10px;}
+.time-input-wrap svg{width:13px; height:13px; color:var(--ink-faint);}
+.time-input-wrap input{width:38px; border:none; background:none; font-size:12.5px; font-weight:600; font-family:'JetBrains Mono',monospace;}
+.time-input-wrap input:focus{outline:none;}
+.time-input-wrap span{font-size:11px; color:var(--ink-faint);}
+
+.field-section{margin-bottom:22px;}
+.field-section-label{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brass); margin-bottom:8px;}
+.field-section-label svg{width:14px; height:14px;}
+.field-section textarea{
+  width:100%; border:1px solid var(--surface-border); border-radius:12px; background:var(--surface-solid);
+  padding:13px 15px; font-size:14.5px; line-height:1.6; resize:vertical; min-height:76px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field-section textarea:focus{outline:none; border-color:var(--brass); box-shadow:0 0 0 3px var(--brass-glow);}
+.section-grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:640px){.section-grid-2{grid-template-columns:1fr;}}
+
+.faq-row{background:var(--surface-solid); border:1px solid var(--surface-border); border-radius:12px; padding:13px 15px; margin-bottom:10px; position:relative;}
+.faq-row input{width:100%; border:none; background:none; font-size:13.5px; font-weight:600; margin-bottom:7px; padding:0;}
+.faq-row input:focus{outline:none;}
+.faq-row textarea{width:100%; border:none; background:none; font-size:13.5px; padding:0; min-height:40px; resize:vertical; line-height:1.5;}
+.faq-row textarea:focus{outline:none;}
+.faq-row .row-del{position:absolute; top:10px; right:10px; background:none; border:none; color:var(--ink-faint); cursor:pointer; padding:3px;}
+.faq-row .row-del svg{width:13px; height:13px;}
+.faq-row .row-del:hover{color:var(--danger);}
+.add-row-btn{display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--brass); font-size:12.5px; font-weight:700; cursor:pointer; padding:6px 2px;}
+.add-row-btn svg{width:13px; height:13px;}
+
+.link-row, .image-row{display:flex; gap:8px; margin-bottom:8px; align-items:center;}
+.link-row input, .image-row input{flex:1; padding:9px 12px; border-radius:9px; border:1px solid var(--surface-border); background:var(--surface-solid); font-size:13px;}
+.link-row input:focus, .image-row input:focus{outline:none; border-color:var(--brass);}
+.link-row .row-del, .image-row .row-del{background:none; border:none; color:var(--ink-faint); cursor:pointer; flex-shrink:0;}
+.link-row .row-del:hover, .image-row .row-del:hover{color:var(--danger);}
+.image-thumbs{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;}
+.image-thumb{width:78px; height:78px; border-radius:10px; overflow:hidden; position:relative; border:1px solid var(--surface-border); background:var(--bg-alt);}
+.image-thumb img{width:100%; height:100%; object-fit:cover;}
+.image-thumb .row-del{position:absolute; top:3px; right:3px; background:rgba(15,27,45,0.6); color:#fff; border-radius:6px; padding:3px;}
+
+/* ============================= QUICK NOTES ============================= */
+.notes-wrap{background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:6px;}
+.notes-head{display:flex; justify-content:space-between; align-items:center; padding:14px 18px 8px;}
+.notes-head h1{font-size:20px; margin:0;}
+.save-indicator{font-size:11.5px; color:var(--ink-faint); display:flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace;}
+.save-dot{width:6px; height:6px; border-radius:50%; background:#3E7A3E; transition:background .2s;}
+.save-dot.saving{background:var(--brass);}
+#notesArea{
+  width:100%; min-height:62vh; border:none; background:none; resize:vertical;
+  padding:14px 22px 24px; font-size:16px; line-height:1.75; color:var(--ink);
+  font-family:'Fraunces',serif;
+}
+#notesArea:focus{outline:none;}
+#notesArea::placeholder{color:var(--ink-faint); font-family:'Inter',sans-serif;}
+
+/* ============================= TIMELINE ============================= */
+.timeline-wrap{max-width:720px; margin:0 auto;}
+.timeline-summary{display:flex; gap:22px; margin-bottom:30px; flex-wrap:wrap;}
+.tl-stat{background:var(--surface); border:1px solid var(--surface-border); border-radius:14px; padding:14px 20px; box-shadow:var(--shadow-sm);}
+.tl-stat-label{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-bottom:3px;}
+.tl-stat-val{font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:600; color:var(--navy);}
+.route{position:relative; padding-left:6px;}
+.route::before{
+  content:''; position:absolute; left:23px; top:14px; bottom:14px; width:2px;
+  background:repeating-linear-gradient(to bottom, var(--brass) 0 6px, transparent 6px 12px);
+}
+.route-stop{position:relative; padding-left:60px; padding-bottom:30px;}
+.route-stop:last-child{padding-bottom:4px;}
+.route-marker{
+  position:absolute; left:0; top:0; width:48px; height:48px; border-radius:50%;
+  background:var(--navy); color:#F3D9AC; display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px;
+  box-shadow:0 6px 16px rgba(15,27,45,0.25); border:3px solid var(--bg); z-index:1;
+}
+.route-card{
+  background:var(--surface); border:1px solid var(--surface-border); border-radius:16px;
+  padding:16px 18px; box-shadow:var(--shadow-sm); cursor:pointer; transition:transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.route-card:hover{transform:translateX(4px); box-shadow:var(--shadow-md);}
+.route-card-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px;}
+.route-card-title{font-family:'Fraunces',serif; font-size:17px; font-weight:600;}
+.route-arrival{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--brass); font-weight:600; white-space:nowrap;}
+.route-card-desc{font-size:13.5px; color:var(--ink-soft); line-height:1.5; margin-bottom:8px;}
+.route-card-foot{display:flex; gap:10px; align-items:center;}
+
+/* ============================= PRESENTATION MODE ============================= */
+.pres-overlay{
+  position:fixed; inset:0; background:var(--navy); z-index:500; color:#fff;
+  display:flex; flex-direction:column; animation:fadeIn .25s var(--ease);
+  touch-action:pan-y;
+}
+.pres-top{display:flex; align-items:center; justify-content:space-between; padding:18px 26px;}
+.pres-progress{flex:1; height:3px; background:rgba(255,255,255,0.12); border-radius:3px; margin:0 20px; overflow:hidden;}
+.pres-progress-bar{height:100%; background:linear-gradient(90deg,var(--brass-light),var(--brass)); border-radius:3px; transition:width .35s var(--ease);}
+.pres-counter{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#9FB0C9; white-space:nowrap;}
+.pres-close{background:rgba(255,255,255,0.08); border:none; color:#fff; width:36px; height:36px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.pres-close svg{width:16px; height:16px;}
+.pres-body{flex:1; display:flex; align-items:center; justify-content:center; padding:20px 8%; overflow-y:auto;}
+.pres-content{max-width:780px; width:100%; animation:presIn .4s var(--ease);}
+@keyframes presIn{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;}}
+.pres-eyebrow{font-family:'JetBrains Mono',monospace; color:var(--brass-light); font-size:13px; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px;}
+.pres-title{font-family:'Fraunces',serif; font-size:clamp(30px,5vw,52px); font-weight:600; line-height:1.1; margin:0 0 26px;}
+.pres-bullets{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:16px;}
+.pres-bullets li{
+  font-size:clamp(16px,2.1vw,21px); line-height:1.55; padding-left:26px; position:relative; color:#E7ECF4;
+}
+.pres-bullets li::before{content:'—'; position:absolute; left:0; color:var(--brass-light);}
+.pres-bullets .sub{font-size:0.72em; color:#9FB0C9; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:2px; display:block;}
+.pres-empty{color:#7C89A0; font-size:18px; font-style:italic;}
+.pres-nav{display:flex; align-items:center; justify-content:space-between; padding:20px 26px 34px;}
+.pres-nav-btn{
+  background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); color:#fff;
+  width:52px; height:52px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background .15s, transform .15s;
+}
+.pres-nav-btn:hover{background:rgba(255,255,255,0.16);}
+.pres-nav-btn:active{transform:scale(0.92);}
+.pres-nav-btn:disabled{opacity:0.25; cursor:default;}
+.pres-nav-btn:disabled:hover{background:rgba(255,255,255,0.08);}
+.pres-nav-btn svg{width:20px; height:20px;}
+.pres-dots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:50%;}
+.pres-dot{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.2); cursor:pointer; transition:background .15s, transform .15s;}
+.pres-dot.active{background:var(--brass-light); transform:scale(1.3);}
+
+/* ============================= SEARCH MODAL ============================= */
+.search-modal{
+  position:fixed; inset:0; background:rgba(10,16,28,0.55); backdrop-filter:blur(4px);
+  z-index:300; display:flex; align-items:flex-start; justify-content:center; padding:14vh 20px 20px;
+  animation:fadeIn .18s var(--ease);
+}
+.search-panel{
+  width:100%; max-width:600px; background:var(--surface-solid); border-radius:18px;
+  box-shadow:var(--shadow-lg); overflow:hidden; animation:modalIn .22s var(--ease); max-height:70vh; display:flex; flex-direction:column;
+}
+.search-input-row{display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--surface-border);}
+.search-input-row svg{width:18px; height:18px; color:var(--ink-faint); flex-shrink:0;}
+#globalSearchInput{flex:1; border:none; background:none; font-size:16px; padding:4px 0;}
+#globalSearchInput:focus{outline:none;}
+.search-esc{font-size:11px; color:var(--ink-faint); background:var(--bg-alt); padding:3px 7px; border-radius:6px; font-family:'JetBrains Mono',monospace;}
+.search-results{overflow-y:auto; padding:8px;}
+.search-group-label{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink-faint); font-weight:700; padding:12px 12px 6px;}
+.search-result{display:flex; flex-direction:column; gap:2px; padding:11px 13px; border-radius:11px; cursor:pointer; transition:background .12s;}
+.search-result:hover, .search-result.kbfocus{background:var(--bg-alt);}
+.search-result-title{font-size:14px; font-weight:600;}
+.search-result-sub{font-size:12.5px; color:var(--ink-soft);}
+.search-result-snip{font-size:12px; color:var(--ink-faint);}
+.search-empty{padding:40px 20px; text-align:center; color:var(--ink-faint); font-size:14px;}
+
+/* ============================= TOASTS ============================= */
+#toastHost{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:600; display:flex; flex-direction:column; gap:8px; align-items:center;}
+.toast{background:var(--navy); color:#fff; padding:11px 20px; border-radius:12px; font-size:13.5px; font-weight:500; box-shadow:var(--shadow-lg); animation:toastIn .25s var(--ease); display:flex; align-items:center; gap:8px;}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+.toast svg{width:14px; height:14px; color:var(--brass-light);}
+
+/* ============================= MOBILE ============================= */
+.mobile-tabbar{display:none;}
+@media (max-width:899px){
+  #sidebar{display:none;}
+  #topbar{padding:16px 18px;}
+  #view{padding:18px 16px 100px;}
+  .btn-hamburger{display:none;}
+  .page-title{font-size:24px;}
+  .mobile-tabbar{
+    display:flex; position:fixed; bottom:0; left:0; right:0; z-index:150;
+    background:rgba(15,27,45,0.92); backdrop-filter:blur(16px);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    justify-content:space-around; align-items:center;
+    border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .tab-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none;
+    color:#8FA0BC; font-size:10.5px; font-weight:600; cursor:pointer; padding:6px 10px; border-radius:12px; min-width:56px;
+  }
+  .tab-item svg{width:20px; height:20px;}
+  .tab-item.active{color:#F3D9AC;}
+  .editor-body{grid-template-columns:1fr;}
+  .stop-rail{position:relative; top:0;}
+  .search-wrap span{display:none;}
+  .search-wrap{max-width:none; padding:10px 12px;}
+  .kbd-hint{display:none;}
+  .modal{max-width:100%;}
+  .two-col{grid-template-columns:1fr;}
+  .search-modal{padding:8vh 10px 10px;}
+}
+@media (max-width:640px){
+  .section-grid-2{grid-template-columns:1fr;}
+  .stop-detail{padding:18px;}
+  .editor-head{padding:18px;}
+}
+
+/* ============================= DASHBOARD ENTRY ANIMATION ============================= */
+.tour-grid .tour-card{animation:cardIn .42s var(--ease) backwards;}
+.tour-grid .tour-card:nth-child(1){animation-delay:.02s;}
+.tour-grid .tour-card:nth-child(2){animation-delay:.06s;}
+.tour-grid .tour-card:nth-child(3){animation-delay:.10s;}
+.tour-grid .tour-card:nth-child(4){animation-delay:.14s;}
+.tour-grid .tour-card:nth-child(5){animation-delay:.18s;}
+.tour-grid .tour-card:nth-child(n+6){animation-delay:.20s;}
+@keyframes cardIn{from{opacity:0; transform:translateY(10px) scale(.985);} to{opacity:1; transform:none;}}
+
+/* ============================= SKELETON LOADING ============================= */
+.skel-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:18px;}
+.skel-card{height:178px; border-radius:var(--radius-lg); background:var(--surface-solid); border:1px solid var(--surface-border); position:relative; overflow:hidden;}
+.skel-card::after{
+  content:''; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg, transparent, rgba(184,134,62,0.10), transparent);
+  animation:shimmer 1.3s infinite;
+}
+@keyframes shimmer{100%{transform:translateX(100%);}}
+
+/* ============================= TAB STRIP (Stops / Guests) ============================= */
+.editor-tabs{display:flex; gap:4px; background:var(--bg-alt); padding:4px; border-radius:13px; margin-bottom:16px; width:fit-content;}
+.editor-tab{
+  padding:8px 18px; border-radius:10px; border:none; background:none; cursor:pointer;
+  font-size:13.5px; font-weight:600; color:var(--ink-soft); display:flex; align-items:center; gap:7px;
+  transition:background .18s var(--ease), color .18s var(--ease);
+}
+.editor-tab svg{width:14px; height:14px;}
+.editor-tab.active{background:var(--surface-solid); color:var(--navy); box-shadow:var(--shadow-sm);}
+.editor-tab .tab-count{font-family:'JetBrains Mono',monospace; font-size:10.5px; background:var(--brass-glow); color:#8C6323; padding:1px 6px; border-radius:20px;}
+.editor-tab.active .tab-count{background:rgba(184,134,62,0.28);}
+.tab-panel{animation:tabIn .3s var(--ease);}
+@keyframes tabIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+/* ============================= TEMPLATE PICKER ============================= */
+.tpl-toggle{display:flex; gap:4px; background:var(--bg-alt); padding:4px; border-radius:12px; margin-bottom:18px;}
+.tpl-toggle button{flex:1; padding:9px 10px; border-radius:9px; border:none; background:none; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); transition:all .18s var(--ease);}
+.tpl-toggle button.active{background:var(--surface-solid); color:var(--navy); box-shadow:var(--shadow-sm);}
+.tpl-list{max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:6px; border:1px solid var(--surface-border); border-radius:12px; padding:8px;}
+.tpl-row{display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:10px; cursor:pointer; transition:background .13s;}
+.tpl-row:hover{background:var(--bg-alt);}
+.tpl-check{
+  width:19px; height:19px; border-radius:6px; border:1.6px solid var(--surface-border); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; transition:all .15s var(--ease); background:var(--surface-solid);
+}
+.tpl-check svg{width:12px; height:12px; color:#fff; opacity:0; transform:scale(.5); transition:all .15s var(--ease);}
+.tpl-row.checked .tpl-check{background:var(--brass); border-color:var(--brass);}
+.tpl-row.checked .tpl-check svg{opacity:1; transform:scale(1);}
+.tpl-row-name{font-size:13.5px; font-weight:600;}
+.tpl-row-tag{font-size:11.5px; color:var(--ink-faint);}
+.tpl-bar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.tpl-bar-link{background:none; border:none; color:var(--brass); font-size:12.5px; font-weight:700; cursor:pointer; padding:2px;}
+.mini-tpl-picker{position:absolute; z-index:50; background:var(--surface-solid); border:1px solid var(--surface-border); border-radius:14px; box-shadow:var(--shadow-lg); width:280px; max-height:320px; overflow-y:auto; padding:8px; animation:modalIn .18s var(--ease);}
+.mini-tpl-picker .tpl-row{padding:8px 9px;}
+.add-stop-menu{position:relative;}
+.add-stop-split{display:flex; gap:6px; margin-top:8px;}
+.add-stop-split .add-stop-btn{margin-top:0; flex:1;}
+.add-stop-split .add-stop-tpl-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px; padding:11px; flex:1;
+  border:1.5px dashed var(--surface-border); border-radius:12px; background:none; cursor:pointer;
+  color:var(--ink-soft); font-size:13px; font-weight:600; transition:all .15s;
+}
+.add-stop-split .add-stop-tpl-btn:hover{border-color:var(--teal); color:var(--teal); background:rgba(27,75,67,0.06);}
+.add-stop-split svg{width:14px; height:14px;}
+
+/* ============================= GUEST CHECKLIST ============================= */
+.guest-panel{background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-lg); padding:22px; box-shadow:var(--shadow-sm);}
+.guest-progress{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:12px;}
+.guest-progress-num{font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:600; color:var(--teal); display:flex; align-items:center; gap:8px;}
+.guest-progress-num svg{width:20px; height:20px;}
+.guest-progress-bar{flex:1; min-width:140px; height:8px; background:var(--bg-alt); border-radius:8px; overflow:hidden; margin:0 18px;}
+.guest-progress-fill{height:100%; background:linear-gradient(90deg,var(--teal-light),var(--teal)); border-radius:8px; transition:width .35s var(--ease);}
+.guest-status-mini{display:flex; gap:14px; font-size:12.5px; color:var(--ink-soft);}
+.guest-status-mini span{display:flex; align-items:center; gap:5px;}
+.dot-present{width:8px; height:8px; border-radius:50%; background:#3E7A3E; display:inline-block;}
+.dot-late{width:8px; height:8px; border-radius:50%; background:var(--brass); display:inline-block;}
+.dot-absent{width:8px; height:8px; border-radius:50%; background:var(--danger); display:inline-block;}
+
+.guest-add-row{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+.guest-add-row input{flex:1; min-width:120px; padding:10px 13px; border-radius:10px; border:1px solid var(--surface-border); background:var(--surface-solid); font-size:13.5px;}
+.guest-add-row input:focus{outline:none; border-color:var(--brass); box-shadow:0 0 0 3px var(--brass-glow);}
+
+.guest-list{display:flex; flex-direction:column; gap:8px;}
+.guest-row{
+  display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px;
+  background:var(--surface-solid); border:1px solid var(--surface-border); transition:border-color .15s, background .15s;
+}
+.guest-row.st-present{border-color:rgba(62,122,62,0.35); background:rgba(62,122,62,0.05);}
+.guest-row.st-late{border-color:rgba(184,134,62,0.4); background:var(--brass-glow);}
+.guest-row.st-absent{border-color:rgba(177,75,75,0.3); background:var(--danger-soft);}
+.guest-avatar{
+  width:36px; height:36px; border-radius:50%; background:var(--navy); color:#F3D9AC; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13.5px; font-family:'Fraunces',serif;
+}
+.guest-info{flex:1; min-width:0;}
+.guest-name-row{display:flex; align-items:baseline; gap:8px;}
+.guest-name{font-size:14.5px; font-weight:600;}
+.guest-country{font-size:12px; color:var(--ink-faint);}
+.guest-notes-input{width:100%; border:none; background:none; font-size:12.5px; color:var(--ink-soft); padding:2px 0; margin-top:1px;}
+.guest-notes-input:focus{outline:none; color:var(--ink);}
+.guest-status-btns{display:flex; gap:5px; flex-shrink:0;}
+.gstatus-btn{
+  width:34px; height:34px; border-radius:10px; border:1px solid var(--surface-border); background:var(--surface-solid);
+  cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-faint); transition:all .15s var(--ease);
+}
+.gstatus-btn svg{width:15px; height:15px;}
+.gstatus-btn:active{transform:scale(.9);}
+.gstatus-btn.present.on{background:#3E7A3E; border-color:#3E7A3E; color:#fff;}
+.gstatus-btn.late.on{background:var(--brass); border-color:var(--brass); color:#28190A;}
+.gstatus-btn.absent.on{background:var(--danger); border-color:var(--danger); color:#fff;}
+.guest-del{background:none; border:none; color:var(--ink-faint); cursor:pointer; padding:6px; flex-shrink:0;}
+.guest-del:hover{color:var(--danger);}
+.guest-del svg{width:15px; height:15px;}
+
+/* ============================= FIELD TOOLBAR (bullets) ============================= */
+.field-toolbar{display:flex; gap:6px; margin-bottom:6px;}
+.field-tool-btn{
+  display:flex; align-items:center; gap:5px; background:none; border:1px solid var(--surface-border); color:var(--ink-faint);
+  padding:4px 9px; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer; transition:all .15s;
+}
+.field-tool-btn:hover{border-color:var(--brass); color:var(--brass);}
+.field-tool-btn svg{width:11px; height:11px;}
+
+/* ============================= ATTACHMENTS ============================= */
+.attach-toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+.attach-btn{
+  display:flex; align-items:center; gap:7px; padding:9px 14px; border-radius:10px; border:1px dashed var(--surface-border);
+  background:none; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--ink-soft); transition:all .15s;
+}
+.attach-btn svg{width:14px; height:14px;}
+.attach-btn:hover{border-color:var(--brass); color:var(--brass); background:var(--brass-glow);}
+.attach-btn.recording{border-color:var(--danger); color:var(--danger); background:var(--danger-soft); border-style:solid;}
+.attach-btn.recording .rec-dot{width:8px; height:8px; border-radius:50%; background:var(--danger); animation:recPulse 1s infinite;}
+@keyframes recPulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+.attach-list{display:flex; flex-direction:column; gap:8px;}
+.attach-item{display:flex; align-items:center; gap:11px; padding:10px 13px; border-radius:12px; background:var(--surface-solid); border:1px solid var(--surface-border);}
+.attach-icon{width:34px; height:34px; border-radius:9px; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; color:var(--teal); flex-shrink:0;}
+.attach-icon svg{width:16px; height:16px;}
+.attach-meta{flex:1; min-width:0;}
+.attach-name{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.attach-sub{font-size:11px; color:var(--ink-faint);}
+.attach-item audio{height:32px; max-width:180px;}
+.attach-open{font-size:12px; font-weight:700; color:var(--brass); text-decoration:none; flex-shrink:0;}
+
+/* ============================= PRACTICE MODE ============================= */
+.practice-overlay{
+  position:fixed; inset:0; background:linear-gradient(160deg,var(--navy) 0%, var(--navy-softer) 100%); z-index:520; color:#fff;
+  display:flex; flex-direction:column; animation:fadeIn .25s var(--ease); touch-action:pan-y;
+}
+.practice-top{display:flex; align-items:center; gap:16px; padding:16px 22px; flex-wrap:wrap;}
+.practice-timer{
+  display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1);
+  padding:8px 14px; border-radius:11px; font-family:'JetBrains Mono',monospace; font-size:13.5px; font-weight:600;
+}
+.practice-timer svg{width:14px; height:14px; color:var(--brass-light);}
+.practice-timer .lbl{font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:#9FB0C9; font-weight:700; margin-right:2px;}
+.practice-close{margin-left:auto;}
+.practice-progress-strip{display:flex; gap:4px; padding:0 22px 14px;}
+.practice-progress-strip .seg{flex:1; height:4px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden;}
+.practice-progress-strip .seg.done{background:#4C9A6A;}
+.practice-progress-strip .seg.current{background:var(--brass-light);}
+.practice-body{flex:1; display:flex; align-items:center; justify-content:center; padding:10px 8% 20px; overflow-y:auto;}
+.practice-content{max-width:760px; width:100%; text-align:center;}
+.practice-eyebrow{font-family:'JetBrains Mono',monospace; color:var(--brass-light); font-size:12.5px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px;}
+.practice-title{font-family:'Fraunces',serif; font-size:clamp(32px,6vw,58px); font-weight:600; line-height:1.08; margin:0 0 10px;}
+.practice-hint{color:#8FA0BC; font-size:14px; margin-bottom:30px;}
+.practice-reveal-btn{
+  display:inline-flex; align-items:center; gap:9px; background:rgba(184,134,62,0.16); border:1px solid rgba(184,134,62,0.4);
+  color:var(--brass-light); padding:13px 24px; border-radius:14px; font-size:14.5px; font-weight:700; cursor:pointer; transition:all .18s var(--ease);
+}
+.practice-reveal-btn:hover{background:rgba(184,134,62,0.26);}
+.practice-reveal-btn svg{width:16px; height:16px;}
+.practice-notes{text-align:left; margin-top:28px; animation:presIn .35s var(--ease);}
+.practice-notes ul{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:14px;}
+.practice-notes li{font-size:clamp(15px,1.8vw,18px); line-height:1.55; padding-left:24px; position:relative; color:#E7ECF4;}
+.practice-notes li::before{content:'—'; position:absolute; left:0; color:var(--brass-light);}
+.practice-notes .sub{font-size:.7em; color:#9FB0C9; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; display:block;}
+.practice-nested{list-style:disc; margin:6px 0 0 20px; padding:0; font-size:.85em; color:#C3CCDB; display:flex; flex-direction:column; gap:4px;}
+.practice-stopwatch{display:flex; justify-content:center; gap:22px; margin-bottom:22px; flex-wrap:wrap;}
+.sw-box{background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px 22px; min-width:120px;}
+.sw-label{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#8FA0BC; margin-bottom:4px;}
+.sw-val{font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:600;}
+.sw-val.over{color:#E8A2A2;}
+.practice-nav{display:flex; align-items:center; justify-content:space-between; padding:18px 22px 30px; gap:14px; flex-wrap:wrap;}
+.practice-nav-left, .practice-nav-right{display:flex; align-items:center; gap:10px;}
+.complete-toggle{
+  display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+  color:#D8DEE9; padding:11px 16px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; transition:all .18s var(--ease);
+}
+.complete-toggle svg{width:15px; height:15px;}
+.complete-toggle.on{background:rgba(76,154,106,0.22); border-color:rgba(76,154,106,0.5); color:#8FD6A8;}
+.practice-summary{max-width:520px; margin:0 auto; text-align:center;}
+.summary-stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:26px 0;}
+.summary-stat{background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px;}
+.summary-stat-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:#8FA0BC; margin-bottom:5px;}
+.summary-stat-val{font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:600; color:var(--brass-light);}
+.practice-history{margin-top:6px; font-size:12px; color:#8FA0BC;}
+
+/* Practice stats strip in editor header */
+.practice-stats-strip{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--surface-border);}
+.pstat{background:var(--bg-alt); border-radius:10px; padding:8px 13px; font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:6px;}
+.pstat b{color:var(--navy); font-family:'JetBrains Mono',monospace;}
+.pstat svg{width:13px; height:13px; color:var(--brass);}
+
+/* Loading pulse for save indicator, buttons etc */
+@keyframes gentlePulse{0%,100%{opacity:1;} 50%{opacity:.55;}}
+.btn.is-loading{pointer-events:none; opacity:.7;}
+.btn.is-loading svg{animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Improved empty state icon float */
+.empty-state svg{animation:floatY 3.2s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);}}
+
+@media (max-width:640px){
+  .guest-add-row{flex-direction:column;}
+  .guest-add-row input{width:100%;}
+  .guest-status-btns{gap:6px;}
+  .gstatus-btn{width:38px; height:38px;}
+  .practice-stopwatch{gap:12px;}
+  .sw-box{min-width:100px; padding:10px 16px;}
+  .summary-stat-grid{grid-template-columns:1fr;}
+  .practice-nav{padding:14px 16px 26px;}
+  .attach-toolbar{flex-direction:column;}
+  .attach-btn{width:100%; justify-content:center;}
+}
+
+/* Focus visibility for keyboard users */
+button:focus-visible, .chip:focus-visible, .tour-card:focus-visible, .nav-item:focus-visible{
+  outline:2px solid var(--brass); outline-offset:2px;
+}
+</style>
+</head>
+<body>
+
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 20l8-5 8 5-8-18z" fill="#28190A"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Waypoint</div>
+        <div class="brand-sub">Tour Companion</div>
+      </div>
+    </div>
+    <nav class="nav-group">
+      <button class="nav-item" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-nav="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z" opacity="0"/><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+        Quick Notes
+      </button>
+      <button class="nav-item" data-action="open-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="route-mini">
+        <div class="route-mini-label">Your library</div>
+        <div class="route-mini-stat"><span>Tours</span><b id="statTours">0</b></div>
+        <div class="route-mini-stat"><span>Favorites</span><b id="statFavs">0</b></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <div class="search-wrap" data-action="open-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Search everything…</span>
+        <span class="kbd-hint">⌘K</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <button class="btn btn-primary" data-action="new-tour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        New Tour
+      </button>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<nav class="mobile-tabbar">
+  <button class="tab-item" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Tours</button>
+  <button class="tab-item" data-nav="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h6"/></svg>Notes</button>
+  <button class="tab-item" data-action="open-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search</button>
+  <button class="tab-item" data-action="new-tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New</button>
+</nav>
+
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================= ICONS ============================= */
+const ICONS = {
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9L12 17.8 5.9 21.2l1.5-6.9L2.2 9.6l6.9-.7z"/></svg>',
+  starOutline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9L12 17.8 5.9 21.2l1.5-6.9L2.2 9.6l6.9-.7z"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>',
+  drag:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0 0 4h12"/></svg>',
+  quill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 4c-6 1-13 6-16 15 9-3 14-10 15-16z"/><path d="M9 15l6-6"/></svg>',
+  smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/><path d="M10.3 3.9 2.6 18a1.5 1.5 0 0 0 1.3 2.2h16.2a1.5 1.5 0 0 0 1.3-2.2L13.7 3.9a1.5 1.5 0 0 0-2.6 0z"/></svg>',
+  question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-9 9"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 15l6-6"/><path d="M13 5l1-1a4 4 0 0 1 5.7 5.7l-2 2"/><path d="M11 19l-1 1A4 4 0 0 1 4.3 14.3l2-2"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M6 8.4V13a4 4 0 0 0 4 4h4"/></svg>',
+  presentation:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  chevLeft:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevRight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5 11-11"/></svg>',
+  compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5 13 13l-3.5 1.5L11 11z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4M8 22h8"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/></svg>',
+  sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 5V5L8 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',
+  sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M6 6l2.5 2.5M17.5 17.5 15 15M18 6l-2.5 2.5M6 18l2.5-2.5"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14a6 6 0 0 1 4 5.6"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  restart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 21v-6h6"/></svg>',
+  bullet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M10 6h11M10 12h11M10 18h11"/></svg>'
+};
+
+/* ============================= STATE ============================= */
+const LS_TOURS = 'waypoint_tours_v1';
+const LS_NOTES = 'waypoint_notes_v1';
+
+let state = {
+  tours: [],
+  quickNotes: '',
+  view: 'dashboard',       // dashboard | editor | timeline | notes
+  currentTourId: null,
+  currentStopId: null,
+  searchQuery: '',
+  sortBy: 'recent',
+  filterFav: false,
+  filterTag: null,
+  presenting: null,        // {tourId, index}
+  editorTab: 'stops',      // stops | guests
+  newTourMode: 'blank',    // blank | template
+  selectedTemplates: new Set(),
+  practice: null,          // active practice session state
+  booting: true,
+};
+
+function uid(){ return 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function loadState(){
+  try{
+    const t = localStorage.getItem(LS_TOURS);
+    state.tours = t ? JSON.parse(t) : sampleTours();
+    const n = localStorage.getItem(LS_NOTES);
+    state.quickNotes = n !== null ? n : '';
+    migrateTours(state.tours);
+    if(!t) persistTours();
+  }catch(e){
+    state.tours = sampleTours();
+    migrateTours(state.tours);
+  }
+}
+// Ensures tours/stops created before a feature existed still have safe defaults.
+function migrateTours(tours){
+  tours.forEach(tour=>{
+    if(!Array.isArray(tour.guests)) tour.guests = [];
+    if(!Array.isArray(tour.practiceSessions)) tour.practiceSessions = [];
+    if(!Array.isArray(tour.tags)) tour.tags = [];
+    (tour.stops||[]).forEach(s=>{
+      if(!Array.isArray(s.attachments)) s.attachments = [];
+      if(!Array.isArray(s.faqs)) s.faqs = [];
+      if(!Array.isArray(s.images)) s.images = [];
+      if(!Array.isArray(s.links)) s.links = [];
+      if(typeof s.priority !== 'string') s.priority = 'medium';
+      if(typeof s.speakingTime !== 'number') s.speakingTime = parseFloat(s.speakingTime)||0;
+    });
+  });
+}
+function persistTours(){
+  try{
+    localStorage.setItem(LS_TOURS, JSON.stringify(state.tours));
+  }catch(e){
+    toast('Storage is full — try removing a large attachment');
+  }
+}
+function persistNotes(){
+  localStorage.setItem(LS_NOTES, state.quickNotes);
+}
+
+function sampleTours(){
+  const now = Date.now();
+  const pick = (title)=> ATHENS_TEMPLATES.find(t=>t.title===title);
+  const starterStops = ['Acropolis','Parthenon','Acropolis Museum','Plaka','Syntagma Square']
+    .map(pick).filter(Boolean).map(templateToStop);
+  return [
+    {
+      id: uid(), name:'Athens Highlights', location:'Athens, Greece', duration:'3 hours',
+      difficulty:'moderate', favorite:true, tags:['athens','history','walking'], lastEdited: now,
+      stops: starterStops, guests:[], practiceSessions:[]
+    }
+  ];
+}
+
+/* ============================= ATHENS TEMPLATE LIBRARY ============================= */
+function tpl(title, tag, d){
+  return Object.assign({title, tag, description:'', historicalFacts:'', storytellingNotes:'', funnyFacts:'',
+    importantDates:'', thingsNotToForget:'', faqs:[], personalObservations:'', priority:'medium', speakingTime:10}, d);
+}
+const ATHENS_TEMPLATES = [
+  tpl('Acropolis', 'Landmark', {description:'The sacred rock of Athens, crowned by the Parthenon and visible from almost anywhere in the city.', historicalFacts:'Inhabited since the Neolithic era; rebuilt under Pericles in the 5th century BC as a showcase of Athenian democracy and wealth.', storytellingNotes:'Open at the entrance ramp — have the group turn around and look at the view before climbing, it sets the scale of the site.', funnyFacts:'The marble is so polished by millions of feet that it becomes genuinely slippery in the rain — guides call it "Greek ice."', importantDates:'447–432 BC — Parthenon built. 1687 — Venetian bombardment damaged the site.', thingsNotToForget:'Check opening hours change seasonally. Sun protection and water — there is almost no shade on top.', faqs:[{q:'Why is there scaffolding on the Parthenon?', a:'Restoration has been ongoing since 1975 and is intentionally reversible, using new marble from the same quarry.'}], personalObservations:'Golden hour photos work best from the Areopagus rock just below, looking back up.', speakingTime:15}),
+  tpl('Parthenon', 'Monument', {description:'The temple dedicated to Athena Parthenos, the patron goddess of the city.', historicalFacts:'Built between 447–432 BC by architects Iktinos and Kallikrates, with Phidias overseeing the sculpture.', storytellingNotes:'Explain the optical refinements — no line on the building is actually straight, it only looks that way from a distance.', funnyFacts:'It has been a temple, a church, a mosque, and briefly an Ottoman gunpowder store — which is why part of it is missing.', importantDates:'1687 — Venetian cannon fire ignited the gunpowder store and blew off the roof.', thingsNotToForget:'Mention the Parthenon Marbles debate carefully and neutrally if it comes up.', faqs:[{q:'Where are the original marbles?', a:'Many are in the British Museum; a dedicated space in the Acropolis Museum awaits their possible return.'}], personalObservations:'', speakingTime:12}),
+  tpl('Acropolis Museum', 'Museum', {description:'A modern glass museum at the foot of the Acropolis, built to house everything found on the rock.', historicalFacts:'Opened in 2009, designed by Bernard Tschumi with a glass floor over an active excavation.', storytellingNotes:'Start on the glass floor entrance — you are walking over an ancient Athenian neighborhood, literally.', funnyFacts:'The top floor is rotated slightly off-axis from the rest of the building so it aligns exactly with the Parthenon outside.', importantDates:'2009 — museum opened.', thingsNotToForget:'Photography rules vary by floor — check before the group starts shooting.', faqs:[{q:'Is this better than climbing the Acropolis itself?', a:'Different experience — this is where you see the details up close that you cannot see from below.'}], personalObservations:'', speakingTime:20}),
+  tpl('Ancient Agora', 'Archaeological site', {description:'The heart of civic life in ancient Athens — marketplace, meeting ground, and birthplace of democratic debate.', historicalFacts:'Socrates taught here; the word "agora" itself means "gathering place."', storytellingNotes:'Use the Stoa of Attalos as a way to picture the noise and color of the ancient marketplace.', funnyFacts:'Ancient Athenians used broken pottery shards (ostraka) to vote politicians into ten-year exile — the origin of the word "ostracize."', importantDates:'6th century BC — developed as the civic center of Athens.', thingsNotToForget:'Uneven ground throughout — flag it for anyone with mobility concerns.', faqs:[{q:'What is the well-preserved temple on the hill?', a:'The Temple of Hephaestus, one of the best-preserved ancient Greek temples anywhere.'}], personalObservations:'', speakingTime:14}),
+  tpl('Roman Agora', 'Archaeological site', {description:'A later marketplace built under Roman rule, just north of the Acropolis.', historicalFacts:'Funded by Julius Caesar and Augustus; home to the Tower of the Winds, an ancient weather station and water clock.', storytellingNotes:'The Tower of the Winds is the highlight — point out the eight relief figures representing wind directions.', funnyFacts:'The tower doubled as a compass, sundial, and weather vane all at once — a 2,000-year-old smart device.', importantDates:'1st century BC — construction began.', thingsNotToForget:'Easy to walk past quickly — worth slowing the group down here.', faqs:[], personalObservations:'', speakingTime:8}),
+  tpl('Temple of Olympian Zeus', 'Monument', {description:'Once the largest temple in Greece, dedicated to Zeus, with only a handful of its columns still standing.', historicalFacts:'Started in the 6th century BC, not completed until nearly 700 years later under the Roman emperor Hadrian.', storytellingNotes:'Contrast the single fallen column on the ground with the 15 still standing — great visual for how these things collapse.', funnyFacts:'At one point during construction there was a 638-year gap where nobody touched the project.', importantDates:'174 AD — finally completed by Hadrian.', thingsNotToForget:'Great combined view with Hadrian\'s Arch right next to it — do not skip the arch.', faqs:[{q:'Why did it take so long to build?', a:'Funding and political will came and went across several empires before Hadrian finally finished it.'}], personalObservations:'', speakingTime:9}),
+  tpl('Hadrian\'s Library', 'Archaeological site', {description:'A grand building complex gifted to Athens by Emperor Hadrian, part library, part cultural center.', historicalFacts:'Built in 132 AD, it held scrolls, lecture halls, gardens, and a central pool.', storytellingNotes:'Describe it as the ancient equivalent of a public library plus community center.', funnyFacts:'', importantDates:'132 AD — built by Hadrian.', thingsNotToForget:'Often overlooked next to Monastiraki — worth pointing out from the square even if not entering.', faqs:[], personalObservations:'', speakingTime:7}),
+  tpl('Monastiraki', 'Neighborhood', {description:'A lively square and flea-market district at the crossroads of old and modern Athens.', historicalFacts:'Named after the small monastery church still standing in the square, dating to the 10th century.', storytellingNotes:'Great spot for a sensory pause — sounds, smells, street vendors — before diving back into ancient sites.', funnyFacts:'The metro station here has a glass floor over exposed ancient ruins uncovered during construction.', importantDates:'', thingsNotToForget:'Watch group cohesion — this area gets crowded and it is easy to lose people.', faqs:[{q:'Is this a good place to shop?', a:'Yes — flea market stalls, souvenir shops, and antique dealers cluster around the square.'}], personalObservations:'', speakingTime:10}),
+  tpl('Plaka', 'Neighborhood', {description:'Athens\' oldest neighborhood, a maze of narrow streets beneath the Acropolis.', historicalFacts:'Built over the ancient residential district of the city; many streets still follow their ancient paths.', storytellingNotes:'Nickname it the "Neighborhood of the Gods" — literally in the shadow of the Acropolis at every turn.', funnyFacts:'A 1970s law banned demolition of buildings here, which is why it still feels like a village inside a capital city.', importantDates:'1970s — protected as a historic district.', thingsNotToForget:'Steep, uneven lanes — good for slower-paced walking segments.', faqs:[], personalObservations:'Best light for photos is late afternoon on Tripodon Street.', speakingTime:12}),
+  tpl('Anafiotika', 'Neighborhood', {description:'A tiny, whitewashed island-style village tucked into the cliffs of the Acropolis.', historicalFacts:'Built in the 1860s by construction workers from the island of Anafi, brought to Athens to build the King\'s Palace.', storytellingNotes:'Frame it as "a piece of the Cyclades hiding in the middle of Athens" — the contrast always lands well.', funnyFacts:'Some of the tiny houses are technically illegal builds that were simply never removed.', importantDates:'1860s — settled by workers from Anafi island.', thingsNotToForget:'Narrow paths — keep the group in single file and quiet, people live here.', faqs:[{q:'Do people still live here?', a:'Yes, it is a real residential neighborhood — ask guests to keep their voices down.'}], personalObservations:'', speakingTime:8}),
+  tpl('Syntagma Square', 'Landmark', {description:'Athens\' central square, fronted by the Greek Parliament and the Tomb of the Unknown Soldier.', historicalFacts:'Named "Constitution Square" after King Otto granted Greece\'s first constitution here in 1843.', storytellingNotes:'Time the visit to the Evzones changing of the guard if possible — it happens every hour, on the hour.', funnyFacts:'The Evzones\' pom-pom shoes (tsarouchia) each weigh about 3kg and are nailed to make a stomping sound on ceremony.', importantDates:'1843 — constitution granted here.', thingsNotToForget:'On the hour is busiest — arrive 10 minutes early for a good viewing spot.', faqs:[{q:'Why do the guards walk so strangely?', a:'The slow, high-stepping walk is a deliberate ceremonial tradition tied to the Evzone regiment\'s history.'}], personalObservations:'', speakingTime:10}),
+  tpl('National Garden', 'Park', {description:'A shaded, green escape right behind the Parliament building.', historicalFacts:'Created in 1838 as the private garden of Greece\'s first queen, Amalia.', storytellingNotes:'Good breathing-room stop mid-tour — mention the exotic plants Amalia had imported from around the world.', funnyFacts:'There is a small zoo and duck pond hidden inside that most visitors never find.', importantDates:'1838 — established by Queen Amalia.', thingsNotToForget:'Shade and benches — flag as a rest stop for guests who need one.', faqs:[], personalObservations:'', speakingTime:6}),
+  tpl('Panathenaic Stadium', 'Monument', {description:'The only stadium in the world built entirely of marble, host to the first modern Olympics in 1896.', historicalFacts:'Originally built in the 4th century BC, rebuilt in marble in 1896 for the revival of the Olympic Games.', storytellingNotes:'Let guests walk onto the track and sprint the final stretch — always a highlight of the day.', funnyFacts:'It seats around 45,000 people, all without a drop of concrete or steel.', importantDates:'1896 — hosted the first modern Olympic Games.', thingsNotToForget:'Audio guide available at entrance — mention it if the group wants extra detail.', faqs:[{q:'Is this where the Olympic flame ceremony happens?', a:'The flame is lit at ancient Olympia, but this stadium has hosted the marathon finish and torch relays.'}], personalObservations:'', speakingTime:10}),
+  tpl('Kerameikos', 'Archaeological site', {description:'The ancient cemetery and potters\' quarter of Athens, quieter and less crowded than the main sites.', historicalFacts:'Named for the ceramic workshops once here; it gave us the word "ceramic."', storytellingNotes:'Good site for a slower, reflective moment — funerary sculpture tells personal stories, not just political ones.', funnyFacts:'', importantDates:'', thingsNotToForget:'Small on-site museum is easy to miss — point it out.', faqs:[], personalObservations:'Rarely crowded, good option in peak season when other sites are packed.', speakingTime:9}),
+  tpl('Psyrri', 'Neighborhood', {description:'A once-gritty industrial district now full of street art, bars, and small workshops.', historicalFacts:'Historically a working-class artisan neighborhood; underwent major gentrification from the 2000s onward.', storytellingNotes:'Good contrast stop — show how a neighborhood transforms while keeping its character.', funnyFacts:'Some of the street art here is by internationally known artists who chose Athens walls almost at random.', importantDates:'', thingsNotToForget:'Livelier at night — adjust expectations for a daytime visit.', faqs:[], personalObservations:'', speakingTime:8}),
+  tpl('Ermou Street', 'Shopping', {description:'Athens\' main pedestrian shopping street, running from Syntagma toward Monastiraki.', historicalFacts:'Named after Hermes, the god of trade and commerce — fitting for a shopping street.', storytellingNotes:'Use it as a transition walk between sites rather than a dedicated stop.', funnyFacts:'The small Byzantine church of Kapnikarea sits stranded in the middle of the street, refusing to be demolished for road-widening in the 1800s.', importantDates:'11th century — Kapnikarea church built.', thingsNotToForget:'Very crowded on weekends — keep the group close.', faqs:[], personalObservations:'', speakingTime:5}),
+  tpl('Lycabettus Hill', 'Viewpoint', {description:'The highest point in central Athens, offering a 360-degree view over the whole city.', historicalFacts:'Legend says the goddess Athena dropped the hill while carrying it to reinforce the Acropolis.', storytellingNotes:'Save this for sunset if timing allows — the best panoramic view of the Acropolis exists from here.', funnyFacts:'A funicular railway runs up through a tunnel inside the hill itself.', importantDates:'', thingsNotToForget:'Can be windy and cooler at the summit — mention layers.', faqs:[{q:'Is it worth the funicular fee?', a:'For most guests yes — walking up is steep and takes considerably longer.'}], personalObservations:'', speakingTime:10}),
+  tpl('Temple of Hephaestus', 'Monument', {description:'The best-preserved ancient Greek temple in the world, overlooking the Ancient Agora.', historicalFacts:'Built around 415 BC, dedicated to Hephaestus, god of blacksmiths and craftsmen — fitting, as the area was full of metalworking shops.', storytellingNotes:'Explain why it survived so well — it was converted into a Christian church for centuries, which protected it from destruction.', funnyFacts:'', importantDates:'~415 BC — completed.', thingsNotToForget:'', faqs:[], personalObservations:'', speakingTime:8}),
+  tpl('Changing of the Guard', 'Ceremony', {description:'The formal changing of the Evzone presidential guard in front of the Tomb of the Unknown Soldier.', historicalFacts:'The Evzones have guarded this spot continuously since the tomb\'s creation in 1932.', storytellingNotes:'Explain the uniform symbolism — the kilt (fustanella) traditionally has 400 pleats, one for each year of Ottoman occupation.', funnyFacts:'Guards are chosen partly by height requirement and undergo strict physical training just to master the slow-motion march.', importantDates:'1932 — Tomb of the Unknown Soldier established. Sunday 11am — the full ceremonial changing with band.', thingsNotToForget:'Sunday\'s 11am ceremony is much larger than the hourly one — mention both options.', faqs:[{q:'Can guests take photos with the guards?', a:'Yes, but not while they are on duty and marching — only during a still moment, and quietly.'}], personalObservations:'', speakingTime:10})
+];
+function templateToStop(t){
+  return {id:uid(), title:t.title, description:t.description, historicalFacts:t.historicalFacts, storytellingNotes:t.storytellingNotes,
+    funnyFacts:t.funnyFacts, importantDates:t.importantDates, thingsNotToForget:t.thingsNotToForget,
+    faqs:(t.faqs||[]).map(f=>({q:f.q,a:f.a})), personalObservations:t.personalObservations,
+    images:[], links:[], attachments:[], priority:t.priority||'medium', speakingTime:t.speakingTime||10};
+}
+
+function getTour(id){ return state.tours.find(t=>t.id===id); }
+function getStop(tour, id){ return tour ? tour.stops.find(s=>s.id===id) : null; }
+
+/* ============================= UTIL ============================= */
+function escapeHtml(str){
+  if(str===undefined || str===null) return '';
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nl2br(str){ return escapeHtml(str).replace(/\n/g,'<br>'); }
+function timeAgo(ts){
+  const d = Date.now()-ts;
+  const min = Math.floor(d/60000);
+  if(min<1) return 'just now';
+  if(min<60) return min+'m ago';
+  const hr = Math.floor(min/60);
+  if(hr<24) return hr+'h ago';
+  const day = Math.floor(hr/24);
+  if(day<30) return day+'d ago';
+  return new Date(ts).toLocaleDateString();
+}
+function debounce(fn, ms){
+  let t;
+  return function(...args){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), ms); };
+}
+function toast(msg){
+  const host = document.getElementById('toastHost');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = ICONS.check + '<span>'+escapeHtml(msg)+'</span>';
+  host.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s, transform .3s'; el.style.opacity='0'; el.style.transform='translateY(6px)'; setTimeout(()=>el.remove(),300); }, 1800);
+}
+function getDeep(obj, path){
+  return path.split('.').reduce((o,k)=> (o==null?undefined:o[k]), obj);
+}
+function setDeep(obj, path, value){
+  const parts = path.split('.');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++){ cur = cur[parts[i]]; }
+  cur[parts[parts.length-1]] = value;
+}
+function touchTour(tour){ tour.lastEdited = Date.now(); }
+function formatClock(totalSec){
+  totalSec = Math.max(0, Math.round(totalSec));
+  const h = Math.floor(totalSec/3600);
+  const m = Math.floor((totalSec%3600)/60);
+  const s = totalSec%60;
+  const mm = String(m).padStart(2,'0');
+  const ss = String(s).padStart(2,'0');
+  return h>0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+}
+
+/* ============================= RENDER: ROOT ============================= */
+const viewEl = document.getElementById('view');
+
+function render(){
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    const isActive = n.dataset.nav === state.view || (n.dataset.nav==='dashboard' && (state.view==='editor'||state.view==='timeline'));
+    n.classList.toggle('active', n.dataset.nav===state.view);
+  });
+  document.querySelectorAll('.tab-item[data-nav]').forEach(n=>{
+    n.classList.toggle('active', n.dataset.nav===state.view || (n.dataset.nav==='dashboard' && (state.view==='editor'||state.view==='timeline')));
+  });
+  document.getElementById('statTours').textContent = state.tours.length;
+  document.getElementById('statFavs').textContent = state.tours.filter(t=>t.favorite).length;
+
+  if(state.view==='dashboard') renderDashboard();
+  else if(state.view==='editor') renderEditor();
+  else if(state.view==='timeline') renderTimeline();
+  else if(state.view==='notes') renderNotes();
+}
+
+/* ============================= RENDER: DASHBOARD ============================= */
+function allTags(){
+  const s = new Set();
+  state.tours.forEach(t=> (t.tags||[]).forEach(tag=>s.add(tag)));
+  return Array.from(s).sort();
+}
+
+function renderDashboard(){
+  let list = state.tours.slice();
+  if(state.filterFav) list = list.filter(t=>t.favorite);
+  if(state.filterTag) list = list.filter(t=> (t.tags||[]).includes(state.filterTag));
+  if(state.searchQuery.trim()){
+    const q = state.searchQuery.toLowerCase();
+    list = list.filter(t=> t.name.toLowerCase().includes(q) || t.location.toLowerCase().includes(q) || (t.tags||[]).some(tag=>tag.toLowerCase().includes(q)));
+  }
+  if(state.sortBy==='recent') list.sort((a,b)=>b.lastEdited-a.lastEdited);
+  else if(state.sortBy==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(state.sortBy==='duration') list.sort((a,b)=>(parseFloat(a.duration)||0)-(parseFloat(b.duration)||0));
+  else if(state.sortBy==='difficulty'){ const rank={easy:0,moderate:1,challenging:2}; list.sort((a,b)=>(rank[a.difficulty]||0)-(rank[b.difficulty]||0)); }
+
+  const tags = allTags();
+
+  viewEl.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Your tours</h1>
+        <p class="page-sub">${state.tours.length} tour${state.tours.length===1?'':'s'} in your library</p>
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="chip ${state.filterFav?'active':''}" data-action="toggle-fav-filter">${ICONS.star} Favorites</button>
+      ${tags.map(tag=>`<button class="chip ${state.filterTag===tag?'active':''}" data-action="filter-tag" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}
+      <select class="sort-select" id="sortSelect">
+        <option value="recent" ${state.sortBy==='recent'?'selected':''}>Recently edited</option>
+        <option value="name" ${state.sortBy==='name'?'selected':''}>Name (A–Z)</option>
+        <option value="duration" ${state.sortBy==='duration'?'selected':''}>Duration</option>
+        <option value="difficulty" ${state.sortBy==='difficulty'?'selected':''}>Difficulty</option>
+      </select>
+    </div>
+    ${list.length? `<div class="tour-grid">${list.map(tourCardHtml).join('')}</div>` : emptyStateHtml()}
+  `;
+  document.getElementById('sortSelect').addEventListener('change', e=>{ state.sortBy=e.target.value; renderDashboard(); });
+}
+
+function emptyStateHtml(){
+  const hasAny = state.tours.length>0;
+  return `<div class="empty-state">
+    ${ICONS.compass}
+    <h3>${hasAny? 'No tours match' : 'No tours yet'}</h3>
+    <p>${hasAny? 'Try a different search or filter.' : 'Create your first tour to start building out stops, stories and cues.'}</p>
+    ${hasAny? '' : `<button class="btn btn-primary" data-action="new-tour">${ICONS.plus} New Tour</button>`}
+  </div>`;
+}
+
+function tourCardHtml(t){
+  const diffClass = 'badge-diff-'+(t.difficulty||'moderate');
+  return `<div class="tour-card" data-action="open-tour" data-id="${t.id}" tabindex="0">
+    <div class="tour-card-top">
+      <div>
+        <h3 class="tour-card-name">${escapeHtml(t.name)}</h3>
+        <div class="tour-card-loc">${ICONS.pin}${escapeHtml(t.location||'No location set')}</div>
+      </div>
+      <button class="fav-btn ${t.favorite?'active':''}" data-action="toggle-fav" data-id="${t.id}" aria-label="Toggle favorite">${t.favorite?ICONS.star:ICONS.starOutline}</button>
+    </div>
+    <div class="tour-card-badges">
+      ${t.duration? `<span class="badge badge-duration">${escapeHtml(t.duration)}</span>`:''}
+      <span class="badge ${diffClass}">${escapeHtml(t.difficulty||'moderate')}</span>
+    </div>
+    ${(t.tags&&t.tags.length)? `<div class="tour-card-tags">${t.tags.map(tag=>`<span class="tag-pill">${escapeHtml(tag)}</span>`).join('')}</div>`:''}
+    <div class="tour-card-foot">
+      <span class="stop-count">${ICONS.route}${t.stops.length} stop${t.stops.length===1?'':'s'}</span>
+      <span>Edited ${timeAgo(t.lastEdited)}</span>
+    </div>
+  </div>`;
+}
+
+/* ============================= NEW TOUR MODAL ============================= */
+function openNewTourModal(){
+  state.newTourMode = 'blank';
+  state.selectedTemplates = new Set(ATHENS_TEMPLATES.map(t=>t.title));
+  renderNewTourModal();
+}
+function renderNewTourModal(){
+  const host = document.getElementById('modalHost');
+  const isTpl = state.newTourMode==='template';
+  host.innerHTML = `
+    <div class="modal-overlay" data-action="close-modal">
+      <div class="modal" style="max-width:${isTpl?'500px':'460px'};">
+        <h2>New tour</h2>
+        <div class="tpl-toggle">
+          <button data-action="nt-mode" data-mode="blank" class="${!isTpl?'active':''}">Blank tour</button>
+          <button data-action="nt-mode" data-mode="template" class="${isTpl?'active':''}">${ICONS.sparkle} Athens template</button>
+        </div>
+        <div class="field"><label>Tour name</label><input type="text" id="ntName" placeholder="e.g. Old Town Walking Tour" value="${isTpl?'Athens Highlights':''}" autofocus></div>
+        <div class="field"><label>Location</label><input type="text" id="ntLocation" placeholder="e.g. Prague, Czech Republic" value="${isTpl?'Athens, Greece':''}"></div>
+        <div class="two-col">
+          <div class="field"><label>Duration</label><input type="text" id="ntDuration" placeholder="e.g. 2 hours"></div>
+          <div class="field"><label>Difficulty</label>
+            <select id="ntDifficulty">
+              <option value="easy">Easy</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="challenging">Challenging</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Tags</label><input type="text" id="ntTags" placeholder="history, walking, food (comma separated)" value="${isTpl?'athens, history, walking':''}"></div>
+        ${isTpl? `
+        <div class="field">
+          <div class="tpl-bar">
+            <label style="margin:0;">Include stops</label>
+            <button class="tpl-bar-link" data-action="nt-tpl-all">${state.selectedTemplates.size===ATHENS_TEMPLATES.length?'Deselect all':'Select all'}</button>
+          </div>
+          <div class="tpl-list">
+            ${ATHENS_TEMPLATES.map(t=>`
+              <div class="tpl-row ${state.selectedTemplates.has(t.title)?'checked':''}" data-action="nt-tpl-toggle" data-title="${escapeHtml(t.title)}">
+                <span class="tpl-check">${ICONS.check}</span>
+                <div><div class="tpl-row-name">${escapeHtml(t.title)}</div><div class="tpl-row-tag">${escapeHtml(t.tag)}</div></div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+        <div class="modal-actions">
+          <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" id="ntCreate">${ICONS.plus} Create tour</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('ntCreate').addEventListener('click', ()=>{
+    const name = document.getElementById('ntName').value.trim() || 'Untitled tour';
+    const location = document.getElementById('ntLocation').value.trim();
+    const duration = document.getElementById('ntDuration').value.trim();
+    const difficulty = document.getElementById('ntDifficulty').value;
+    const tags = document.getElementById('ntTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    let stops = [];
+    if(isTpl){
+      stops = ATHENS_TEMPLATES.filter(t=>state.selectedTemplates.has(t.title)).map(templateToStop);
+      if(!stops.length){ toast('Select at least one stop'); return; }
+    }
+    const tour = {id:uid(), name, location, duration, difficulty, favorite:false, tags, lastEdited:Date.now(), stops, guests:[], practiceSessions:[]};
+    state.tours.unshift(tour);
+    persistTours();
+    closeModal();
+    state.view='editor'; state.currentTourId=tour.id; state.currentStopId= stops.length? stops[0].id : null; state.editorTab='stops';
+    render();
+    toast(isTpl? `Tour created with ${stops.length} Athens stops` : 'Tour created');
+  });
+  const nameInput = document.getElementById('ntName');
+  nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter' && !isTpl) document.getElementById('ntCreate').click(); });
+}
+function closeModal(){ document.getElementById('modalHost').innerHTML=''; }
+
+/* ---- In-app confirm (more reliable on Android than window.confirm) ---- */
+let pendingConfirmAction = null;
+function openConfirmModal(message, onConfirm, confirmLabel){
+  pendingConfirmAction = onConfirm;
+  const host = document.getElementById('modalHost');
+  host.innerHTML = `
+    <div class="modal-overlay" data-action="close-modal">
+      <div class="modal" style="max-width:380px;">
+        <h2 style="font-size:19px;">${escapeHtml(message)}</h2>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+          <button class="btn btn-danger" data-action="confirm-yes">${ICONS.trash} ${escapeHtml(confirmLabel||'Delete')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---- Mini template picker (insert a single Athens stop into current tour) ---- */
+function openMiniTemplatePicker(anchorEl){
+  closeMiniTemplatePicker();
+  const rect = anchorEl.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'mini-tpl-picker';
+  pop.id = 'miniTplPicker';
+  pop.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+  pop.style.left = Math.max(12, Math.min(rect.left + window.scrollX, window.innerWidth-292)) + 'px';
+  pop.innerHTML = ATHENS_TEMPLATES.map(t=>`
+    <div class="tpl-row" data-action="insert-template-stop" data-title="${escapeHtml(t.title)}">
+      <span style="width:26px; height:26px; border-radius:8px; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--teal);">${ICONS.pin}</span>
+      <div><div class="tpl-row-name">${escapeHtml(t.title)}</div><div class="tpl-row-tag">${escapeHtml(t.tag)}</div></div>
+    </div>`).join('');
+  document.body.appendChild(pop);
+  setTimeout(()=>document.addEventListener('click', miniTplOutsideClick), 0);
+}
+function miniTplOutsideClick(e){
+  const pop = document.getElementById('miniTplPicker');
+  if(pop && !pop.contains(e.target) && e.target.dataset.action!=='open-mini-template-picker' && !e.target.closest('[data-action="open-mini-template-picker"]')){
+    closeMiniTemplatePicker();
+  }
+}
+function closeMiniTemplatePicker(){
+  const pop = document.getElementById('miniTplPicker');
+  if(pop) pop.remove();
+  document.removeEventListener('click', miniTplOutsideClick);
+}
+
+/* ============================= RENDER: EDITOR ============================= */
+function renderEditor(){
+  const tour = getTour(state.currentTourId);
+  if(!tour){ state.view='dashboard'; return renderDashboard(); }
+  if(!state.currentStopId && tour.stops.length) state.currentStopId = tour.stops[0].id;
+  const stop = getStop(tour, state.currentStopId);
+
+  viewEl.innerHTML = `
+    <button class="back-link" data-action="go-dashboard">${ICONS.chevLeft} All tours</button>
+    <div class="editor-head">
+      <div class="editor-title-row">
+        <input class="editor-title-input" id="tourName" value="${escapeHtml(tour.name)}" placeholder="Tour name">
+        <button class="fav-btn ${tour.favorite?'active':''}" data-action="toggle-fav" data-id="${tour.id}" aria-label="Toggle favorite" style="margin-top:6px;">${tour.favorite?ICONS.star:ICONS.starOutline}</button>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-field"><label>Location</label><input type="text" id="tourLocation" value="${escapeHtml(tour.location||'')}" placeholder="City, country"></div>
+        <div class="meta-field"><label>Duration</label><input type="text" id="tourDuration" value="${escapeHtml(tour.duration||'')}" placeholder="e.g. 2 hours"></div>
+        <div class="meta-field"><label>Difficulty</label>
+          <select id="tourDifficulty">
+            <option value="easy" ${tour.difficulty==='easy'?'selected':''}>Easy</option>
+            <option value="moderate" ${tour.difficulty==='moderate'?'selected':''}>Moderate</option>
+            <option value="challenging" ${tour.difficulty==='challenging'?'selected':''}>Challenging</option>
+          </select>
+        </div>
+        <div class="meta-field">
+          <label>Tags</label>
+          <div class="tags-editor" id="tagsEditor">
+            ${(tour.tags||[]).map(tag=>`<span class="tag-pill removable">${escapeHtml(tag)}<button data-action="remove-tag" data-tag="${escapeHtml(tag)}">${ICONS.close}</button></span>`).join('')}
+            <input class="tag-add-input" id="tagAddInput" placeholder="+ tag">
+          </div>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-dark" data-action="open-practice">${ICONS.mic} Practice</button>
+        <button class="btn btn-ghost" data-action="open-presentation">${ICONS.presentation} Present</button>
+        <button class="btn btn-ghost" data-action="go-timeline">${ICONS.route} Timeline</button>
+        <button class="btn btn-danger" data-action="delete-tour" style="margin-left:auto;">${ICONS.trash} Delete tour</button>
+      </div>
+      ${practiceStatsStripHtml(tour)}
+    </div>
+
+    <div class="editor-tabs">
+      <button class="editor-tab ${state.editorTab==='stops'?'active':''}" data-action="editor-tab" data-tab="stops">${ICONS.route} Stops <span class="tab-count">${tour.stops.length}</span></button>
+      <button class="editor-tab ${state.editorTab==='guests'?'active':''}" data-action="editor-tab" data-tab="guests">${ICONS.users} Guests <span class="tab-count">${tour.guests.length}</span></button>
+    </div>
+
+    <div class="tab-panel">
+    ${state.editorTab==='guests' ? guestPanelHtml(tour) : `
+    <div class="editor-body">
+      <div class="stop-rail">
+        <div class="stop-rail-head"><span>${tour.stops.length} Stop${tour.stops.length===1?'':'s'}</span></div>
+        <div class="stop-list" id="stopList">
+          ${tour.stops.map((s,i)=>stopItemHtml(s,i,stop)).join('')}
+        </div>
+        <div class="add-stop-split">
+          <button class="add-stop-btn" data-action="add-stop">${ICONS.plus} Blank stop</button>
+          <div class="add-stop-menu">
+            <button class="add-stop-tpl-btn" data-action="open-mini-template-picker">${ICONS.sparkle} From template</button>
+          </div>
+        </div>
+      </div>
+      <div class="stop-detail" id="stopDetail">
+        ${stop ? stopDetailHtml(stop) : `<div class="empty-state" style="padding:60px 20px;">${ICONS.compass}<h3>No stops yet</h3><p>Add your first stop to begin building the tour, or drop in a ready-made Athens landmark.</p><div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;"><button class="btn btn-primary" data-action="add-stop">${ICONS.plus} Add stop</button><button class="btn btn-ghost" data-action="open-mini-template-picker">${ICONS.sparkle} From template</button></div></div>`}
+      </div>
+    </div>`}
+    </div>
+  `;
+
+  // Header field bindings (no re-render on input -> just persist)
+  bindSimple('tourName', v=>{ tour.name=v; touchTour(tour); persistTours(); });
+  bindSimple('tourLocation', v=>{ tour.location=v; touchTour(tour); persistTours(); });
+  bindSimple('tourDuration', v=>{ tour.duration=v; touchTour(tour); persistTours(); });
+  const diffSel = document.getElementById('tourDifficulty');
+  if(diffSel) diffSel.addEventListener('change', e=>{ tour.difficulty=e.target.value; touchTour(tour); persistTours(); });
+  const tagInput = document.getElementById('tagAddInput');
+  if(tagInput) tagInput.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && tagInput.value.trim()){
+      tour.tags = tour.tags||[];
+      const v = tagInput.value.trim();
+      if(!tour.tags.includes(v)) tour.tags.push(v);
+      touchTour(tour); persistTours(); renderEditor();
+    }
+  });
+
+  if(state.editorTab==='guests'){
+    bindGuestPanelInputs(tour);
+  } else {
+    initStopSort(tour);
+    if(stop) bindStopDetailInputs(tour, stop);
+  }
+}
+
+function practiceStatsStripHtml(tour){
+  if(!tour.practiceSessions || !tour.practiceSessions.length) return '';
+  const sessions = tour.practiceSessions;
+  const last = sessions[sessions.length-1];
+  const avgSec = Math.round(sessions.reduce((sum,s)=>sum+s.durationSec,0)/sessions.length);
+  return `<div class="practice-stats-strip">
+    <span class="pstat">${ICONS.mic} Practiced <b>${sessions.length}×</b></span>
+    <span class="pstat">${ICONS.clock} Last run <b>${timeAgo(last.date)}</b></span>
+    <span class="pstat">${ICONS.stopwatch||ICONS.clock} Avg time <b>${formatClock(avgSec)}</b></span>
+    <span class="pstat">${ICONS.check} Best completion <b>${Math.max(...sessions.map(s=>s.completedCount))}/${last.totalStops}</b></span>
+  </div>`;
+}
+
+function stopItemHtml(s,i,activeStop){
+  return `<div class="stop-item ${activeStop && activeStop.id===s.id?'active':''}" data-action="select-stop" data-id="${s.id}" data-stopid="${s.id}">
+    <span class="handle">${ICONS.drag}</span>
+    <span class="stop-num">${i+1}</span>
+    <div class="stop-item-info">
+      <div class="stop-item-title">${escapeHtml(s.title||'Untitled stop')}</div>
+      <div class="stop-item-meta"><span>${s.speakingTime||0} min</span><span>·</span><span>${escapeHtml(s.priority||'medium')}</span></div>
+    </div>
+    <button class="del-stop" data-action="delete-stop" data-id="${s.id}" aria-label="Delete stop">${ICONS.trash}</button>
+  </div>`;
+}
+
+function initStopSort(tour){
+  const el = document.getElementById('stopList');
+  if(!el || typeof Sortable==='undefined') return;
+  Sortable.create(el, {
+    handle:'.handle',
+    animation:180,
+    ghostClass:'sortable-ghost',
+    dragClass:'sortable-drag',
+    onEnd: function(evt){
+      const moved = tour.stops.splice(evt.oldIndex,1)[0];
+      tour.stops.splice(evt.newIndex,0,moved);
+      touchTour(tour); persistTours();
+      renderEditor();
+    }
+  });
+}
+
+function bindSimple(id, onInput){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const deb = debounce(()=>{ showSaving(); }, 0);
+  el.addEventListener('input', ()=>{ onInput(el.value); flashSaved(); });
+}
+
+let saveFlashTimer;
+function flashSaved(){
+  // lightweight visual no-op hook reserved for future use
+}
+function showSaving(){}
+
+function textField(icon, label, field, value, placeholder){
+  return `<div class="field-section">
+    <div class="field-section-label">${icon} ${label}</div>
+    <div class="field-toolbar">
+      <button type="button" class="field-tool-btn" data-action="insert-bullet" data-target="${field}">${ICONS.bullet} Bullet</button>
+    </div>
+    <textarea data-field="${field}" placeholder="${escapeHtml(placeholder)}">${escapeHtml(value)}</textarea>
+  </div>`;
+}
+
+function stopDetailHtml(s){
+  return `
+    <div class="stop-detail-head">
+      <input class="stop-title-input" data-field="title" value="${escapeHtml(s.title)}" placeholder="Stop title">
+      <div class="stop-quick-meta">
+        <select class="pri-select" data-field="priority">
+          <option value="low" ${s.priority==='low'?'selected':''}>Low priority</option>
+          <option value="medium" ${s.priority==='medium'?'selected':''}>Medium priority</option>
+          <option value="high" ${s.priority==='high'?'selected':''}>High priority</option>
+        </select>
+        <div class="time-input-wrap">${ICONS.clock}<input type="number" min="0" data-field="speakingTime" value="${s.speakingTime||0}"><span>min</span></div>
+      </div>
+    </div>
+
+    ${textField(ICONS.book, 'Description', 'description', s.description, 'What is this stop, in a sentence or two?')}
+
+    <div class="section-grid-2">
+      ${textField(ICONS.flag, 'Historical facts', 'historicalFacts', s.historicalFacts, 'Key historical background')}
+      ${textField(ICONS.quill, 'Storytelling notes', 'storytellingNotes', s.storytellingNotes, 'How you like to tell it — hooks, pacing, delivery')}
+      ${textField(ICONS.smile, 'Funny facts', 'funnyFacts', s.funnyFacts, 'Light moments and crowd-pleasers')}
+      ${textField(ICONS.calendar, 'Important dates', 'importantDates', s.importantDates, 'Dates worth calling out')}
+    </div>
+
+    ${textField(ICONS.alert, 'Important reminders / things not to forget', 'thingsNotToForget', s.thingsNotToForget, 'Safety notes, logistics, cues to hit')}
+
+    <div class="field-section">
+      <div class="field-section-label">${ICONS.question} Questions tourists usually ask</div>
+      <div id="faqList">${(s.faqs||[]).map((f,i)=>faqRowHtml(f,i)).join('')}</div>
+      <button class="add-row-btn" data-action="add-faq">${ICONS.plus} Add question</button>
+    </div>
+
+    ${textField(ICONS.eye, 'Personal observations', 'personalObservations', s.personalObservations, "What you've noticed doing this tour — crowd behavior, best angles, timing")}
+
+    <div class="field-section">
+      <div class="field-section-label">${ICONS.image} Images</div>
+      <div id="imageList">${(s.images||[]).map((im,i)=>imageRowHtml(im,i)).join('')}</div>
+      ${(s.images&&s.images.length)? `<div class="image-thumbs">${s.images.filter(im=>im.url).map((im,i)=>`<div class="image-thumb"><img src="${escapeHtml(im.url)}" alt="" onerror="this.parentElement.style.display='none'"><button class="row-del" data-action="del-image" data-index="${i}">${ICONS.close}</button></div>`).join('')}</div>`:''}
+      <button class="add-row-btn" data-action="add-image">${ICONS.plus} Add image URL</button>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-label">${ICONS.link} Links</div>
+      <div id="linkList">${(s.links||[]).map((l,i)=>linkRowHtml(l,i)).join('')}</div>
+      <button class="add-row-btn" data-action="add-link">${ICONS.plus} Add link</button>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-label">${ICONS.file} Attachments <span style="text-transform:none; font-weight:500; color:var(--ink-faint); letter-spacing:0;">— PDFs &amp; voice recordings, stored on this device</span></div>
+      <div class="attach-toolbar">
+        <button type="button" class="attach-btn" data-action="add-pdf">${ICONS.file} Add PDF</button>
+        <button type="button" class="attach-btn" id="voiceRecordBtn" data-action="toggle-recording">${ICONS.mic} Record voice note</button>
+        <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;">
+      </div>
+      <div id="attachList" class="attach-list">${(s.attachments||[]).map((a,i)=>attachmentRowHtml(a,i)).join('')}</div>
+    </div>
+  `;
+}
+
+function attachmentRowHtml(a,i){
+  if(a.type==='pdf'){
+    return `<div class="attach-item">
+      <div class="attach-icon">${ICONS.file}</div>
+      <div class="attach-meta"><div class="attach-name">${escapeHtml(a.name)}</div><div class="attach-sub">PDF · ${a.size?Math.round(a.size/1024)+' KB':''}</div></div>
+      <a class="attach-open" href="${a.data}" target="_blank" rel="noopener">Open</a>
+      <button class="row-del" data-action="del-attachment" data-index="${i}">${ICONS.close}</button>
+    </div>`;
+  }
+  if(a.type==='audio'){
+    return `<div class="attach-item">
+      <div class="attach-icon">${ICONS.sound}</div>
+      <div class="attach-meta"><div class="attach-name">${escapeHtml(a.name)}</div><div class="attach-sub">Voice recording</div></div>
+      <audio controls src="${a.data}"></audio>
+      <button class="row-del" data-action="del-attachment" data-index="${i}">${ICONS.close}</button>
+    </div>`;
+  }
+  return '';
+}
+
+function faqRowHtml(f,i){
+  return `<div class="faq-row">
+    <button class="row-del" data-action="del-faq" data-index="${i}">${ICONS.close}</button>
+    <input data-field="faqs.${i}.q" value="${escapeHtml(f.q)}" placeholder="Question tourists ask…">
+    <textarea data-field="faqs.${i}.a" placeholder="Your suggested answer…">${escapeHtml(f.a)}</textarea>
+  </div>`;
+}
+function imageRowHtml(im,i){
+  return `<div class="image-row">
+    <input data-field="images.${i}.url" value="${escapeHtml(im.url)}" placeholder="https://…">
+    <input data-field="images.${i}.caption" value="${escapeHtml(im.caption||'')}" placeholder="Caption (optional)" style="max-width:160px;">
+    <button class="row-del" data-action="del-image" data-index="${i}">${ICONS.close}</button>
+  </div>`;
+}
+function linkRowHtml(l,i){
+  return `<div class="link-row">
+    <input data-field="links.${i}.label" value="${escapeHtml(l.label)}" placeholder="Label" style="max-width:140px;">
+    <input data-field="links.${i}.url" value="${escapeHtml(l.url)}" placeholder="https://…">
+    <button class="row-del" data-action="del-link" data-index="${i}">${ICONS.close}</button>
+  </div>`;
+}
+
+function bindStopDetailInputs(tour, stop){
+  const detail = document.getElementById('stopDetail');
+  if(!detail) return;
+  const save = debounce(()=>{ touchTour(tour); persistTours(); updateStopRailLight(); }, 250);
+
+  detail.querySelectorAll('[data-field]').forEach(el=>{
+    const evt = (el.tagName==='SELECT') ? 'change' : 'input';
+    el.addEventListener(evt, ()=>{
+      const path = el.dataset.field;
+      let val = el.value;
+      if(el.type==='number') val = parseFloat(val)||0;
+      setDeep(stop, path, val);
+      save();
+    });
+  });
+
+  const pdfInput = document.getElementById('pdfFileInput');
+  if(pdfInput){
+    pdfInput.addEventListener('change', ()=>{
+      const file = pdfInput.files[0];
+      if(!file) return;
+      if(file.size > 4*1024*1024){ toast('PDF too large for local storage (max ~4MB)'); pdfInput.value=''; return; }
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        stop.attachments = stop.attachments||[];
+        stop.attachments.push({id:uid(), type:'pdf', name:file.name, size:file.size, data:reader.result});
+        touchTour(tour); persistTours();
+        renderEditor();
+        toast('PDF attached');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const recBtn = document.getElementById('voiceRecordBtn');
+  if(recBtn) recBtn.addEventListener('click', ()=> toggleVoiceRecording(tour, stop, recBtn));
+}
+
+/* ---- Voice recording ---- */
+let recorderState = null;
+function toggleVoiceRecording(tour, stop, btn){
+  if(recorderState && recorderState.recording){
+    recorderState.mediaRecorder.stop();
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==='undefined'){
+    toast('Voice recording isn\'t supported in this browser');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    const chunks = [];
+    const mr = new MediaRecorder(stream);
+    recorderState = {mediaRecorder:mr, recording:true, startTime:Date.now()};
+    btn.classList.add('recording');
+    btn.innerHTML = `<span class="rec-dot"></span> Stop recording`;
+    mr.ondataavailable = e=> chunks.push(e.data);
+    mr.onstop = ()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob = new Blob(chunks, {type:'audio/webm'});
+      const durSec = Math.round((Date.now()-recorderState.startTime)/1000);
+      recorderState = null;
+      if(blob.size > 4*1024*1024){ toast('Recording too large to save locally'); return; }
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        stop.attachments = stop.attachments||[];
+        stop.attachments.push({id:uid(), type:'audio', name:`Voice note · ${formatClock(durSec)}`, data:reader.result});
+        touchTour(tour); persistTours();
+        renderEditor();
+        toast('Voice note saved');
+      };
+      reader.readAsDataURL(blob);
+    };
+    mr.start();
+  }).catch(()=>{
+    toast('Microphone access denied');
+  });
+}
+
+function updateStopRailLight(){
+  // Update just the title/time text in the rail without full re-render, to preserve focus
+  const tour = getTour(state.currentTourId);
+  if(!tour) return;
+  const items = document.querySelectorAll('#stopList .stop-item');
+  items.forEach(item=>{
+    const id = item.dataset.stopid;
+    const s = getStop(tour, id);
+    if(!s) return;
+    const titleEl = item.querySelector('.stop-item-title');
+    if(titleEl && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.field==='title' && state.currentStopId===id){
+      titleEl.textContent = s.title || 'Untitled stop';
+    } else if(titleEl){
+      titleEl.textContent = s.title || 'Untitled stop';
+    }
+    const metaEl = item.querySelector('.stop-item-meta');
+    if(metaEl) metaEl.innerHTML = `<span>${s.speakingTime||0} min</span><span>·</span><span>${escapeHtml(s.priority||'medium')}</span>`;
+  });
+}
+
+/* ============================= GUEST CHECKLIST ============================= */
+function guestPanelHtml(tour){
+  const guests = tour.guests || [];
+  const present = guests.filter(g=>g.status==='present').length;
+  const late = guests.filter(g=>g.status==='late').length;
+  const absent = guests.filter(g=>g.status==='absent').length;
+  const total = guests.length;
+  const pct = total? Math.round(((present+late)/total)*100) : 0;
+  return `<div class="guest-panel">
+    ${total? `
+    <div class="guest-progress">
+      <div class="guest-progress-num">${ICONS.check} ${present+late} / ${total} <span style="font-size:13px; font-weight:500; color:var(--ink-faint);">checked in</span></div>
+      <div class="guest-progress-bar"><div class="guest-progress-fill" style="width:${pct}%"></div></div>
+      <div class="guest-status-mini">
+        <span><i class="dot-present"></i> ${present} present</span>
+        <span><i class="dot-late"></i> ${late} late</span>
+        <span><i class="dot-absent"></i> ${absent} absent</span>
+      </div>
+    </div>` : ''}
+    <div class="guest-add-row">
+      <input type="text" id="guestNameInput" placeholder="Guest name">
+      <input type="text" id="guestCountryInput" placeholder="Country">
+      <button class="btn btn-primary btn-sm" data-action="add-guest">${ICONS.plus} Add guest</button>
+    </div>
+    ${guests.length? `<div class="guest-list">${guests.map(guestRowHtml).join('')}</div>` : `
+      <div class="empty-state" style="padding:50px 20px;">${ICONS.users}<h3>No guests added</h3><p>Add your group before the tour starts to track check-ins as you go.</p></div>
+    `}
+  </div>`;
+}
+function guestRowHtml(g){
+  const initials = (g.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '?';
+  return `<div class="guest-row st-${g.status}" data-guestid="${g.id}">
+    <div class="guest-avatar">${escapeHtml(initials)}</div>
+    <div class="guest-info">
+      <div class="guest-name-row"><span class="guest-name">${escapeHtml(g.name||'Unnamed guest')}</span>${g.country?`<span class="guest-country">${escapeHtml(g.country)}</span>`:''}</div>
+      <input class="guest-notes-input" data-guest-field="notes" value="${escapeHtml(g.notes||'')}" placeholder="Add a note…">
+    </div>
+    <div class="guest-status-btns">
+      <button class="gstatus-btn present ${g.status==='present'?'on':''}" data-action="guest-status" data-status="present" aria-label="Mark present">${ICONS.check}</button>
+      <button class="gstatus-btn late ${g.status==='late'?'on':''}" data-action="guest-status" data-status="late" aria-label="Mark late">${ICONS.clock}</button>
+      <button class="gstatus-btn absent ${g.status==='absent'?'on':''}" data-action="guest-status" data-status="absent" aria-label="Mark absent">${ICONS.x}</button>
+    </div>
+    <button class="guest-del" data-action="delete-guest" aria-label="Remove guest">${ICONS.trash}</button>
+  </div>`;
+}
+function bindGuestPanelInputs(tour){
+  const nameInput = document.getElementById('guestNameInput');
+  const countryInput = document.getElementById('guestCountryInput');
+  const addGuest = ()=>{
+    const name = nameInput.value.trim();
+    if(!name){ toast('Enter a guest name'); return; }
+    tour.guests.push(newGuest(name, countryInput.value.trim()));
+    touchTour(tour); persistTours(); renderEditor();
+  };
+  const addBtn = document.querySelector('[data-action="add-guest"]');
+  if(addBtn) addBtn.addEventListener('click', addGuest);
+  if(nameInput) nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addGuest(); });
+  if(countryInput) countryInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addGuest(); });
+
+  const save = debounce(()=>{ touchTour(tour); persistTours(); }, 300);
+  document.querySelectorAll('.guest-row [data-guest-field]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const row = el.closest('.guest-row');
+      const g = tour.guests.find(x=>x.id===row.dataset.guestid);
+      if(g){ g[el.dataset.guestField] = el.value; save(); }
+    });
+  });
+}
+
+/* ============================= RENDER: TIMELINE ============================= */
+function renderTimeline(){
+  const tour = getTour(state.currentTourId);
+  if(!tour){ state.view='dashboard'; return renderDashboard(); }
+  let cursor = 0;
+  const rows = tour.stops.map((s,i)=>{
+    const arrival = cursor;
+    cursor += (parseFloat(s.speakingTime)||0);
+    return {s,i,arrival};
+  });
+  const totalSpeak = tour.stops.reduce((sum,s)=>sum+(parseFloat(s.speakingTime)||0),0);
+
+  viewEl.innerHTML = `
+    <button class="back-link" data-action="back-to-editor">${ICONS.chevLeft} Back to ${escapeHtml(tour.name)}</button>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">${escapeHtml(tour.name)}</h1>
+        <p class="page-sub">${ICONS.pin} ${escapeHtml(tour.location||'')}</p>
+      </div>
+      <button class="btn btn-dark" data-action="open-presentation">${ICONS.presentation} Present this tour</button>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-summary">
+        <div class="tl-stat"><div class="tl-stat-label">Stops</div><div class="tl-stat-val">${tour.stops.length}</div></div>
+        <div class="tl-stat"><div class="tl-stat-label">Total speaking time</div><div class="tl-stat-val">${totalSpeak} min</div></div>
+        <div class="tl-stat"><div class="tl-stat-label">Difficulty</div><div class="tl-stat-val" style="text-transform:capitalize;">${escapeHtml(tour.difficulty||'—')}</div></div>
+      </div>
+      ${rows.length? `<div class="route">${rows.map(r=>routeStopHtml(r)).join('')}</div>` : `<div class="empty-state">${ICONS.compass}<h3>No stops yet</h3><p>Add stops in the editor to see them mapped out here.</p></div>`}
+    </div>
+  `;
+}
+function routeStopHtml(r){
+  const {s,i,arrival} = r;
+  return `<div class="route-stop">
+    <div class="route-marker">${i+1}</div>
+    <div class="route-card" data-action="open-stop-from-timeline" data-id="${s.id}">
+      <div class="route-card-top">
+        <span class="route-card-title">${escapeHtml(s.title||'Untitled stop')}</span>
+        <span class="route-arrival">+${arrival} min</span>
+      </div>
+      ${s.description? `<div class="route-card-desc">${escapeHtml(s.description)}</div>`:''}
+      <div class="route-card-foot">
+        <span class="badge badge-duration">${s.speakingTime||0} min talk</span>
+        <span class="badge badge-diff-${s.priority==='high'?'challenging':s.priority==='low'?'easy':'moderate'}">${escapeHtml(s.priority||'medium')} priority</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================= RENDER: QUICK NOTES ============================= */
+function renderNotes(){
+  viewEl.innerHTML = `
+    <div class="page-head"><div><h1 class="page-title">Quick Notes</h1><p class="page-sub">A fast scratchpad — jot it down before you lose it.</p></div></div>
+    <div class="notes-wrap">
+      <div class="notes-head">
+        <h1>Scratchpad</h1>
+        <div class="save-indicator"><span class="save-dot" id="saveDot"></span><span id="saveText">saved</span></div>
+      </div>
+      <textarea id="notesArea" placeholder="Random ideas, things to remember, half-formed thoughts…">${escapeHtml(state.quickNotes)}</textarea>
+    </div>
+  `;
+  const area = document.getElementById('notesArea');
+  const dot = document.getElementById('saveDot');
+  const txt = document.getElementById('saveText');
+  const save = debounce(()=>{
+    state.quickNotes = area.value;
+    persistNotes();
+    dot.classList.remove('saving');
+    txt.textContent = 'saved';
+  }, 350);
+  area.addEventListener('input', ()=>{
+    dot.classList.add('saving');
+    txt.textContent = 'saving…';
+    save();
+  });
+}
+
+/* ============================= PRESENTATION MODE ============================= */
+function openPresentation(){
+  const tour = getTour(state.currentTourId);
+  if(!tour || !tour.stops.length){ toast('Add a stop first'); return; }
+  let startIndex = 0;
+  if(state.currentStopId){
+    const idx = tour.stops.findIndex(s=>s.id===state.currentStopId);
+    if(idx>=0) startIndex = idx;
+  }
+  state.presenting = {tourId: tour.id, index: startIndex};
+  renderPresentation();
+  document.addEventListener('keydown', presKeyHandler);
+}
+function closePresentation(){
+  state.presenting = null;
+  const el = document.querySelector('.pres-overlay');
+  if(el) el.remove();
+  document.removeEventListener('keydown', presKeyHandler);
+}
+function presKeyHandler(e){
+  if(e.key==='Escape') closePresentation();
+  else if(e.key==='ArrowRight' || e.key===' ') { e.preventDefault(); presNext(); }
+  else if(e.key==='ArrowLeft') { e.preventDefault(); presPrev(); }
+}
+function presNext(){
+  const p = state.presenting; if(!p) return;
+  const tour = getTour(p.tourId);
+  if(p.index < tour.stops.length-1){ p.index++; renderPresentation(); }
+}
+function presPrev(){
+  const p = state.presenting; if(!p) return;
+  if(p.index>0){ p.index--; renderPresentation(); }
+}
+function presGo(i){ state.presenting.index=i; renderPresentation(); }
+
+function buildBullets(s){
+  const bullets = [];
+  if(s.historicalFacts) bullets.push({label:'Historical', text:s.historicalFacts});
+  if(s.importantDates) bullets.push({label:'Dates', text:s.importantDates});
+  if(s.funnyFacts) bullets.push({label:'Funny', text:s.funnyFacts});
+  if(s.thingsNotToForget) bullets.push({label:"Don't forget", text:s.thingsNotToForget});
+  if(s.storytellingNotes) bullets.push({label:'Storytelling', text:s.storytellingNotes});
+  if(s.personalObservations) bullets.push({label:'Personal note', text:s.personalObservations});
+  return bullets;
+}
+// Splits a block of text into a lead line plus nested sub-bullets when the guide used "•" / "-" lines.
+function splitBulletText(text){
+  const lines = String(text).split('\n').map(l=>l.trim()).filter(Boolean);
+  const bulletLines = lines.filter(l=>/^[•\-]\s+/.test(l)).map(l=>l.replace(/^[•\-]\s+/,''));
+  const leadLines = lines.filter(l=>!/^[•\-]\s+/.test(l));
+  return {lead: leadLines.join(' '), items: bulletLines};
+}
+function bulletHtmlFor(text){
+  const {lead, items} = splitBulletText(text);
+  let html = escapeHtml(lead||text);
+  if(items.length){
+    html = escapeHtml(lead) + `<ul class="practice-nested">${items.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
+  }
+  return html;
+}
+
+function renderPresentation(){
+  const p = state.presenting;
+  const tour = getTour(p.tourId);
+  const s = tour.stops[p.index];
+  const bullets = buildBullets(s);
+  let el = document.querySelector('.pres-overlay');
+  const isNew = !el;
+  if(isNew){
+    el = document.createElement('div');
+    el.className='pres-overlay';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `
+    <div class="pres-top">
+      <span class="pres-counter mono">${p.index+1} / ${tour.stops.length}</span>
+      <div class="pres-progress"><div class="pres-progress-bar" style="width:${((p.index+1)/tour.stops.length)*100}%"></div></div>
+      <button class="pres-close" data-action="close-presentation" aria-label="Close">${ICONS.close}</button>
+    </div>
+    <div class="pres-body">
+      <div class="pres-content">
+        <div class="pres-eyebrow">${escapeHtml(tour.name)} · ${s.speakingTime||0} min</div>
+        <h1 class="pres-title">${escapeHtml(s.title||'Untitled stop')}</h1>
+        ${s.description? `<p style="font-size:clamp(15px,1.6vw,19px); color:#C3CCDB; margin:-10px 0 26px; line-height:1.6;">${escapeHtml(s.description)}</p>`:''}
+        ${bullets.length? `<ul class="pres-bullets">${bullets.map(b=>`<li><span class="sub">${escapeHtml(b.label)}</span>${bulletHtmlFor(b.text)}</li>`).join('')}</ul>` : `<p class="pres-empty">No notes added for this stop yet.</p>`}
+      </div>
+    </div>
+    <div class="pres-nav">
+      <button class="pres-nav-btn" data-action="pres-prev" ${p.index===0?'disabled':''} aria-label="Previous">${ICONS.chevLeft}</button>
+      <div class="pres-dots">${tour.stops.map((st,i)=>`<span class="pres-dot ${i===p.index?'active':''}" data-action="pres-dot" data-index="${i}"></span>`).join('')}</div>
+      <button class="pres-nav-btn" data-action="pres-next" ${p.index===tour.stops.length-1?'disabled':''} aria-label="Next">${ICONS.chevRight}</button>
+    </div>
+  `;
+
+  // touch swipe support (attached once per overlay instance)
+  if(isNew){
+    let touchStartX = null;
+    el.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; }, {passive:true});
+    el.addEventListener('touchend', e=>{
+      if(touchStartX===null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 50){ dx<0 ? presNext() : presPrev(); }
+      touchStartX = null;
+    }, {passive:true});
+  }
+}
+
+/* ============================= PRACTICE MODE ============================= */
+function openPractice(){
+  const tour = getTour(state.currentTourId);
+  if(!tour || !tour.stops.length){ toast('Add a stop first'); return; }
+  const now = Date.now();
+  state.practice = {
+    tourId: tour.id, index: 0, completed: new Set(), tourStart: now, stopStart: now,
+    revealed: false, perStopTime: {}, finished: false, summary: null
+  };
+  renderPractice();
+  state.practice.tick = setInterval(updatePracticeTimers, 1000);
+  document.addEventListener('keydown', practiceKeyHandler);
+}
+function closePractice(){
+  const p = state.practice;
+  if(p && p.tick) clearInterval(p.tick);
+  state.practice = null;
+  const el = document.querySelector('.practice-overlay');
+  if(el) el.remove();
+  document.removeEventListener('keydown', practiceKeyHandler);
+}
+function practiceKeyHandler(e){
+  const p = state.practice; if(!p) return;
+  if(e.key==='Escape') closePractice();
+  else if(!p.finished && (e.key==='ArrowRight' || e.key===' ')){ e.preventDefault(); practiceNext(); }
+  else if(!p.finished && e.key==='ArrowLeft'){ e.preventDefault(); practicePrev(); }
+  else if(!p.finished && e.key.toLowerCase()==='r'){ practiceReveal(); }
+}
+function practiceAccumulate(){
+  const p = state.practice; if(!p) return;
+  const tour = getTour(p.tourId);
+  const s = tour.stops[p.index];
+  const elapsed = (Date.now()-p.stopStart)/1000;
+  p.perStopTime[s.id] = (p.perStopTime[s.id]||0) + elapsed;
+  p.stopStart = Date.now();
+}
+function practiceNext(){
+  const p = state.practice; if(!p) return;
+  const tour = getTour(p.tourId);
+  practiceAccumulate();
+  if(p.index < tour.stops.length-1){ p.index++; p.revealed=false; renderPractice(); }
+}
+function practicePrev(){
+  const p = state.practice; if(!p) return;
+  practiceAccumulate();
+  if(p.index>0){ p.index--; p.revealed=false; renderPractice(); }
+}
+function practiceGo(i){
+  const p = state.practice; if(!p) return;
+  practiceAccumulate();
+  p.index = i; p.revealed=false; renderPractice();
+}
+function practiceReveal(){
+  const p = state.practice; if(!p) return;
+  p.revealed = !p.revealed; renderPractice();
+}
+function practiceToggleComplete(){
+  const p = state.practice; if(!p) return;
+  const tour = getTour(p.tourId);
+  const s = tour.stops[p.index];
+  if(p.completed.has(s.id)) p.completed.delete(s.id); else p.completed.add(s.id);
+  renderPractice();
+}
+function practiceRestart(){
+  const p = state.practice; if(!p) return;
+  const now = Date.now();
+  p.index=0; p.completed=new Set(); p.tourStart=now; p.stopStart=now; p.revealed=false; p.perStopTime={}; p.finished=false; p.summary=null;
+  if(!p.tick) p.tick = setInterval(updatePracticeTimers, 1000);
+  renderPractice();
+}
+function practiceFinish(){
+  const p = state.practice; if(!p) return;
+  practiceAccumulate();
+  const tour = getTour(p.tourId);
+  const totalSec = Math.round((Date.now()-p.tourStart)/1000);
+  const summary = {
+    date: Date.now(), durationSec: totalSec, completedCount: p.completed.size, totalStops: tour.stops.length,
+    perStop: tour.stops.map(s=>({stopId:s.id, title:s.title, sec:Math.round(p.perStopTime[s.id]||0), target:(s.speakingTime||0)*60}))
+  };
+  tour.practiceSessions = tour.practiceSessions||[];
+  tour.practiceSessions.push(summary);
+  persistTours();
+  p.finished = true; p.summary = summary;
+  if(p.tick){ clearInterval(p.tick); p.tick=null; }
+  renderPractice();
+  toast('Practice session saved');
+}
+function updatePracticeTimers(){
+  const p = state.practice; if(!p || p.finished) return;
+  const tour = getTour(p.tourId); if(!tour) return;
+  const s = tour.stops[p.index];
+  const tourEl = document.getElementById('pTourTimer');
+  const stopEl = document.getElementById('pStopVal');
+  if(tourEl) tourEl.textContent = formatClock((Date.now()-p.tourStart)/1000);
+  if(stopEl){
+    const stopSec = (p.perStopTime[s.id]||0) + (Date.now()-p.stopStart)/1000;
+    stopEl.textContent = formatClock(stopSec);
+    const target = (s.speakingTime||0)*60;
+    stopEl.classList.toggle('over', target>0 && stopSec>target);
+  }
+}
+
+function renderPractice(){
+  const p = state.practice;
+  const tour = getTour(p.tourId);
+  let el = document.querySelector('.practice-overlay');
+  const isNewOverlay = !el;
+  if(!el){ el = document.createElement('div'); el.className='practice-overlay'; document.body.appendChild(el); }
+
+  if(p.finished){ renderPracticeSummary(el, tour, p); return; }
+
+  const s = tour.stops[p.index];
+  const bullets = buildBullets(s);
+  const isComplete = p.completed.has(s.id);
+  const stopSecNow = (p.perStopTime[s.id]||0) + (Date.now()-p.stopStart)/1000;
+  const target = (s.speakingTime||0)*60;
+
+  el.innerHTML = `
+    <div class="practice-top">
+      <div class="practice-timer"><span class="lbl">Tour</span>${ICONS.clock}<span id="pTourTimer">${formatClock((Date.now()-p.tourStart)/1000)}</span></div>
+      <span class="pres-counter mono">Stop ${p.index+1} / ${tour.stops.length}</span>
+      <button class="practice-close pres-close" data-action="close-practice" aria-label="Close">${ICONS.close}</button>
+    </div>
+    <div class="practice-progress-strip">
+      ${tour.stops.map((st,i)=>`<div class="seg ${p.completed.has(st.id)?'done':''} ${i===p.index?'current':''}"></div>`).join('')}
+    </div>
+    <div class="practice-body">
+      <div class="practice-content">
+        <div class="practice-eyebrow">${escapeHtml(tour.name)}</div>
+        <h1 class="practice-title">${escapeHtml(s.title||'Untitled stop')}</h1>
+        <div class="practice-hint">${s.speakingTime? `Target speaking time: ${s.speakingTime} min` : 'Rehearse this stop, then reveal your notes to check.'}</div>
+
+        <div class="practice-stopwatch">
+          <div class="sw-box"><div class="sw-label">Elapsed on this stop</div><div class="sw-val ${target>0 && stopSecNow>target?'over':''}" id="pStopVal">${formatClock(stopSecNow)}</div></div>
+          ${target>0? `<div class="sw-box"><div class="sw-label">Target</div><div class="sw-val" style="color:#9FB0C9;">${formatClock(target)}</div></div>`:''}
+        </div>
+
+        ${!p.revealed ? `
+          <button class="practice-reveal-btn" data-action="practice-reveal">${ICONS.eye} Reveal my notes</button>
+        ` : `
+          <div class="practice-notes">
+            ${s.description? `<p style="font-size:15.5px; color:#C3CCDB; margin:0 0 18px; line-height:1.6;">${bulletHtmlFor(s.description)}</p>`:''}
+            ${bullets.length? `<ul>${bullets.map(b=>`<li><span class="sub">${escapeHtml(b.label)}</span>${bulletHtmlFor(b.text)}</li>`).join('')}</ul>` : `<p class="pres-empty">No notes added for this stop yet.</p>`}
+            <button class="practice-reveal-btn" style="margin-top:22px;" data-action="practice-reveal">${ICONS.close} Hide notes</button>
+          </div>
+        `}
+      </div>
+    </div>
+    <div class="practice-nav">
+      <div class="practice-nav-left">
+        <button class="pres-nav-btn" data-action="practice-prev" ${p.index===0?'disabled':''} aria-label="Previous">${ICONS.chevLeft}</button>
+        <button class="pres-nav-btn" data-action="practice-next" ${p.index===tour.stops.length-1?'disabled':''} aria-label="Next">${ICONS.chevRight}</button>
+      </div>
+      <button class="complete-toggle ${isComplete?'on':''}" data-action="practice-complete">${ICONS.check} ${isComplete?'Completed':'Mark complete'}</button>
+      <div class="practice-nav-right">
+        <button class="complete-toggle" data-action="practice-restart">${ICONS.restart} Restart</button>
+        <button class="btn btn-primary btn-sm" data-action="practice-finish">${ICONS.flag} Finish</button>
+      </div>
+    </div>
+  `;
+
+  if(isNewOverlay){
+    let touchStartX = null;
+    el.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; }, {passive:true});
+    el.addEventListener('touchend', e=>{
+      if(touchStartX===null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 50){ dx<0 ? practiceNext() : practicePrev(); }
+      touchStartX = null;
+    }, {passive:true});
+  }
+}
+
+function renderPracticeSummary(el, tour, p){
+  const s = p.summary;
+  const pct = s.totalStops? Math.round((s.completedCount/s.totalStops)*100) : 0;
+  el.innerHTML = `
+    <div class="practice-top">
+      <span class="pres-counter mono">Session complete</span>
+      <button class="practice-close pres-close" style="margin-left:auto;" data-action="close-practice" aria-label="Close">${ICONS.close}</button>
+    </div>
+    <div class="practice-body">
+      <div class="practice-summary">
+        <div class="practice-eyebrow">${escapeHtml(tour.name)}</div>
+        <h1 class="practice-title" style="font-size:clamp(26px,4vw,38px);">Nice rehearsal ${ICONS.flag}</h1>
+        <p class="practice-hint">You completed ${s.completedCount} of ${s.totalStops} stops (${pct}%).</p>
+        <div class="summary-stat-grid">
+          <div class="summary-stat"><div class="summary-stat-label">Total time</div><div class="summary-stat-val">${formatClock(s.durationSec)}</div></div>
+          <div class="summary-stat"><div class="summary-stat-label">Stops completed</div><div class="summary-stat-val">${s.completedCount}/${s.totalStops}</div></div>
+        </div>
+        <div style="text-align:left; margin-top:10px;">
+          ${s.perStop.map(row=>`<div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13.5px;">
+            <span>${escapeHtml(row.title||'Untitled stop')}</span>
+            <span class="mono" style="color:${row.target && row.sec>row.target ? '#E8A2A2' : '#9FB0C9'};">${formatClock(row.sec)}${row.target? ' / '+formatClock(row.target):''}</span>
+          </div>`).join('')}
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:26px; flex-wrap:wrap;">
+          <button class="complete-toggle" data-action="practice-restart">${ICONS.restart} Practice again</button>
+          <button class="btn btn-primary btn-sm" data-action="close-practice">${ICONS.check} Done</button>
+        </div>
+        ${tour.practiceSessions.length>1? `<div class="practice-history">Practiced ${tour.practiceSessions.length} times total</div>`:''}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================= GLOBAL SEARCH ============================= */
+function openSearch(){
+  const host = document.getElementById('modalHost');
+  host.innerHTML = `
+    <div class="search-modal" data-action="close-search">
+      <div class="search-panel">
+        <div class="search-input-row">
+          ${ICONS.book.replace('book','')}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearchInput" placeholder="Search tours, stops, facts, notes…" autofocus>
+          <span class="search-esc">ESC</span>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+  `;
+  const input = document.getElementById('globalSearchInput');
+  const run = ()=> renderSearchResults(input.value.trim());
+  input.addEventListener('input', debounce(run, 120));
+  run();
+  setTimeout(()=>input.focus(), 30);
+}
+function closeSearch(){ document.getElementById('modalHost').innerHTML=''; }
+
+function renderSearchResults(q){
+  const box = document.getElementById('searchResults');
+  if(!box) return;
+  if(!q){ box.innerHTML = `<div class="search-empty">Start typing to search across every tour and stop.</div>`; return; }
+  const ql = q.toLowerCase();
+  const tourHits = [];
+  const stopHits = [];
+  const noteHit = state.quickNotes.toLowerCase().includes(ql);
+
+  const guestHits = [];
+  state.tours.forEach(t=>{
+    const tourFields = [t.name, t.location, (t.tags||[]).join(' ')].join(' ').toLowerCase();
+    if(tourFields.includes(ql)) tourHits.push(t);
+    t.stops.forEach(s=>{
+      const stopFields = [s.title,s.description,s.historicalFacts,s.storytellingNotes,s.funnyFacts,s.importantDates,s.thingsNotToForget,s.personalObservations,
+        (s.faqs||[]).map(f=>f.q+' '+f.a).join(' '), (s.links||[]).map(l=>l.label).join(' '), (s.attachments||[]).map(a=>a.name).join(' ')].join(' ').toLowerCase();
+      if(stopFields.includes(ql)) stopHits.push({tour:t, stop:s});
+    });
+    (t.guests||[]).forEach(g=>{
+      const guestFields = [g.name,g.country,g.notes].join(' ').toLowerCase();
+      if(guestFields.includes(ql)) guestHits.push({tour:t, guest:g});
+    });
+  });
+
+  if(!tourHits.length && !stopHits.length && !noteHit && !guestHits.length){
+    box.innerHTML = `<div class="search-empty">No matches for “${escapeHtml(q)}”. Try a different word, or check spelling.</div>`;
+    return;
+  }
+  let html = '';
+  if(tourHits.length){
+    html += `<div class="search-group-label">Tours</div>`;
+    tourHits.forEach(t=>{
+      html += `<div class="search-result" data-action="search-open-tour" data-id="${t.id}">
+        <span class="search-result-title">${escapeHtml(t.name)}</span>
+        <span class="search-result-sub">${escapeHtml(t.location||'')}</span>
+      </div>`;
+    });
+  }
+  if(stopHits.length){
+    html += `<div class="search-group-label">Stops</div>`;
+    stopHits.slice(0,30).forEach(h=>{
+      html += `<div class="search-result" data-action="search-open-stop" data-tourid="${h.tour.id}" data-stopid="${h.stop.id}">
+        <span class="search-result-title">${escapeHtml(h.stop.title||'Untitled stop')}</span>
+        <span class="search-result-sub">in ${escapeHtml(h.tour.name)}</span>
+      </div>`;
+    });
+  }
+  if(guestHits.length){
+    html += `<div class="search-group-label">Guests</div>`;
+    guestHits.slice(0,20).forEach(h=>{
+      html += `<div class="search-result" data-action="search-open-guest" data-tourid="${h.tour.id}">
+        <span class="search-result-title">${escapeHtml(h.guest.name||'Unnamed guest')}</span>
+        <span class="search-result-sub">in ${escapeHtml(h.tour.name)}${h.guest.country? ' · '+escapeHtml(h.guest.country):''}</span>
+      </div>`;
+    });
+  }
+  if(noteHit){
+    html += `<div class="search-group-label">Quick Notes</div>
+      <div class="search-result" data-action="search-open-notes">
+        <span class="search-result-title">Scratchpad match</span>
+        <span class="search-result-snip">${escapeHtml(state.quickNotes.slice(0,90))}…</span>
+      </div>`;
+  }
+  box.innerHTML = html;
+}
+
+/* ============================= EVENT DELEGATION ============================= */
+document.addEventListener('click', function(e){
+  const t = e.target.closest('[data-action]');
+  if(!t) return;
+  const action = t.dataset.action;
+
+  switch(action){
+    case 'new-tour': openNewTourModal(); break;
+    case 'close-modal': closeModal(); pendingConfirmAction = null; break;
+    case 'confirm-yes': {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      closeModal();
+      if(fn) fn();
+      break;
+    }
+    case 'nt-mode': state.newTourMode = t.dataset.mode; renderNewTourModal(); break;
+    case 'nt-tpl-toggle': {
+      const title = t.dataset.title;
+      if(state.selectedTemplates.has(title)) state.selectedTemplates.delete(title); else state.selectedTemplates.add(title);
+      renderNewTourModal();
+      break;
+    }
+    case 'nt-tpl-all': {
+      if(state.selectedTemplates.size===ATHENS_TEMPLATES.length) state.selectedTemplates.clear();
+      else state.selectedTemplates = new Set(ATHENS_TEMPLATES.map(x=>x.title));
+      renderNewTourModal();
+      break;
+    }
+    case 'open-search': openSearch(); break;
+    case 'close-search': closeSearch(); break;
+    case 'go-dashboard': state.view='dashboard'; state.currentTourId=null; state.currentStopId=null; render(); break;
+    case 'go-timeline': state.view='timeline'; render(); break;
+    case 'back-to-editor': state.view='editor'; render(); break;
+    case 'open-tour': state.view='editor'; state.currentTourId=t.dataset.id; state.currentStopId=null; state.editorTab='stops'; render(); break;
+    case 'toggle-fav': {
+      const tour = getTour(t.dataset.id);
+      if(tour){ tour.favorite=!tour.favorite; persistTours(); render(); }
+      break;
+    }
+    case 'toggle-fav-filter': state.filterFav=!state.filterFav; renderDashboard(); break;
+    case 'filter-tag': state.filterTag = state.filterTag===t.dataset.tag ? null : t.dataset.tag; renderDashboard(); break;
+    case 'select-stop': state.currentStopId = t.dataset.id; renderEditor(); break;
+    case 'add-stop': {
+      const tour = getTour(state.currentTourId);
+      const s = newStop();
+      tour.stops.push(s);
+      touchTour(tour); persistTours();
+      state.currentStopId = s.id;
+      renderEditor();
+      break;
+    }
+    case 'delete-stop': {
+      e.stopPropagation();
+      const stopId = t.dataset.id;
+      openConfirmModal('Delete this stop?', ()=>{
+        const tour = getTour(state.currentTourId);
+        const idx = tour.stops.findIndex(s=>s.id===stopId);
+        if(idx>-1) tour.stops.splice(idx,1);
+        if(state.currentStopId===stopId) state.currentStopId = tour.stops.length? tour.stops[0].id : null;
+        touchTour(tour); persistTours();
+        renderEditor();
+        toast('Stop deleted');
+      });
+      break;
+    }
+    case 'delete-tour': {
+      const tourId = state.currentTourId;
+      openConfirmModal('Delete this entire tour? This cannot be undone.', ()=>{
+        state.tours = state.tours.filter(x=>x.id!==tourId);
+        persistTours();
+        state.view='dashboard'; state.currentTourId=null; state.currentStopId=null;
+        render();
+        toast('Tour deleted');
+      }, 'Delete tour');
+      break;
+    }
+    case 'remove-tag': {
+      const tour = getTour(state.currentTourId);
+      tour.tags = (tour.tags||[]).filter(tag=>tag!==t.dataset.tag);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'add-faq': {
+      const {tour,stop} = currentPair();
+      stop.faqs = stop.faqs||[]; stop.faqs.push({q:'',a:''});
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'del-faq': {
+      const {tour,stop} = currentPair();
+      stop.faqs.splice(parseInt(t.dataset.index),1);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'add-image': {
+      const {tour,stop} = currentPair();
+      stop.images = stop.images||[]; stop.images.push({url:'',caption:''});
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'del-image': {
+      const {tour,stop} = currentPair();
+      stop.images.splice(parseInt(t.dataset.index),1);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'add-link': {
+      const {tour,stop} = currentPair();
+      stop.links = stop.links||[]; stop.links.push({label:'',url:''});
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'del-link': {
+      const {tour,stop} = currentPair();
+      stop.links.splice(parseInt(t.dataset.index),1);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'add-pdf': { const inp = document.getElementById('pdfFileInput'); if(inp) inp.click(); break; }
+    case 'del-attachment': {
+      const {tour,stop} = currentPair();
+      stop.attachments.splice(parseInt(t.dataset.index),1);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'insert-bullet': {
+      const field = t.dataset.target;
+      const ta = document.querySelector(`textarea[data-field="${field}"]`);
+      if(ta){
+        const pos = ta.selectionStart||0;
+        const before = ta.value.slice(0,pos);
+        const needsNewline = before.length && !before.endsWith('\n');
+        const insertion = (needsNewline?'\n':'') + '• ';
+        ta.value = before + insertion + ta.value.slice(pos);
+        const newPos = pos + insertion.length;
+        ta.focus();
+        ta.setSelectionRange(newPos,newPos);
+        ta.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+      break;
+    }
+    case 'editor-tab': state.editorTab = t.dataset.tab; renderEditor(); break;
+    case 'guest-status': {
+      const row = t.closest('.guest-row');
+      const tour = getTour(state.currentTourId);
+      const g = tour.guests.find(x=>x.id===row.dataset.guestid);
+      if(g){ g.status = (g.status===t.dataset.status) ? 'unmarked' : t.dataset.status; touchTour(tour); persistTours(); renderEditor(); }
+      break;
+    }
+    case 'delete-guest': {
+      const row = t.closest('.guest-row');
+      const tour = getTour(state.currentTourId);
+      tour.guests = tour.guests.filter(x=>x.id!==row.dataset.guestid);
+      touchTour(tour); persistTours(); renderEditor();
+      break;
+    }
+    case 'open-mini-template-picker': openMiniTemplatePicker(t); break;
+    case 'insert-template-stop': {
+      const tpl = ATHENS_TEMPLATES.find(x=>x.title===t.dataset.title);
+      const tour = getTour(state.currentTourId);
+      if(tpl && tour){
+        const s = templateToStop(tpl);
+        tour.stops.push(s);
+        touchTour(tour); persistTours();
+        state.currentStopId = s.id;
+        closeMiniTemplatePicker();
+        renderEditor();
+        toast(`Added "${tpl.title}"`);
+      }
+      break;
+    }
+    case 'open-practice': openPractice(); break;
+    case 'close-practice': closePractice(); break;
+    case 'practice-next': practiceNext(); break;
+    case 'practice-prev': practicePrev(); break;
+    case 'practice-reveal': practiceReveal(); break;
+    case 'practice-complete': practiceToggleComplete(); break;
+    case 'practice-restart': practiceRestart(); break;
+    case 'practice-finish': practiceFinish(); break;
+    case 'open-presentation': openPresentation(); break;
+    case 'close-presentation': closePresentation(); break;
+    case 'pres-next': presNext(); break;
+    case 'pres-prev': presPrev(); break;
+    case 'pres-dot': presGo(parseInt(t.dataset.index)); break;
+    case 'open-stop-from-timeline': state.view='editor'; state.currentStopId=t.dataset.id; render(); break;
+    case 'search-open-tour': closeSearch(); state.view='editor'; state.editorTab='stops'; state.currentTourId=t.dataset.id; state.currentStopId=null; render(); break;
+    case 'search-open-stop': closeSearch(); state.view='editor'; state.editorTab='stops'; state.currentTourId=t.dataset.tourid; state.currentStopId=t.dataset.stopid; render(); break;
+    case 'search-open-guest': closeSearch(); state.view='editor'; state.editorTab='guests'; state.currentTourId=t.dataset.tourid; render(); break;
+    case 'search-open-notes': closeSearch(); state.view='notes'; render(); break;
+  }
+});
+
+document.addEventListener('click', function(e){
+  if(e.target.classList && e.target.classList.contains('modal-overlay')) closeModal();
+  if(e.target.classList && e.target.classList.contains('search-modal')) closeSearch();
+});
+
+document.querySelectorAll('.nav-item[data-nav]').forEach(n=>{
+  n.addEventListener('click', ()=>{ state.view = n.dataset.nav; state.currentTourId=null; state.currentStopId=null; render(); });
+});
+document.querySelectorAll('.tab-item[data-nav]').forEach(n=>{
+  n.addEventListener('click', ()=>{ state.view = n.dataset.nav; state.currentTourId=null; state.currentStopId=null; render(); });
+});
+
+document.addEventListener('keydown', function(e){
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    if(document.querySelector('.search-modal')) closeSearch(); else openSearch();
+  } else if(e.key==='Escape'){
+    if(document.querySelector('.search-modal')) closeSearch();
+    if(document.querySelector('.modal-overlay')) closeModal();
+  }
+});
+
+function currentPair(){
+  const tour = getTour(state.currentTourId);
+  const stop = getStop(tour, state.currentStopId);
+  return {tour, stop};
+}
+function newStop(){
+  return {id:uid(), title:'New stop', description:'', historicalFacts:'', storytellingNotes:'', funnyFacts:'',
+    importantDates:'', thingsNotToForget:'', faqs:[], personalObservations:'', images:[], links:[], attachments:[], priority:'medium', speakingTime:5};
+}
+function newGuest(name, country){
+  return {id:uid(), name:name||'', country:country||'', notes:'', status:'unmarked'};
+}
+
+/* ============================= INIT ============================= */
+loadState();
+viewEl.innerHTML = `<div class="skel-grid">${Array.from({length:4}).map(()=>'<div class="skel-card"></div>').join('')}</div>`;
+setTimeout(()=>{ state.booting=false; render(); }, 260);
+
+})();
+</script>
+</body>
+</html>
