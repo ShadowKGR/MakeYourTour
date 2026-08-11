@@ -21,7 +21,7 @@
 <title>Waypoint — Tour Guide Companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <style>
 /* ============================= TOKENS ============================= */
@@ -229,6 +229,48 @@ input,textarea,select{font-family:inherit;color:inherit;}
 @keyframes viewIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
 
 /* ============================= DASHBOARD ============================= */
+/* ============================= HERO BANNER (fairy left / witch right) ============================= */
+.hero-banner{
+  position:relative; border-radius:var(--radius-lg); overflow:hidden; margin-bottom:26px;
+  height:230px; box-shadow:var(--shadow-md); border:1px solid var(--surface-border);
+}
+.hero-scene{position:absolute; inset:0; width:100%; height:100%; margin:0;}
+.hero-scene img{width:100%; height:100%; object-fit:cover; object-position:center 38%; display:block;}
+.hero-banner::after{
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(480px 160px at 50% 50%, rgba(10,6,16,0.55), transparent 70%);
+  pointer-events:none;
+}
+.hero-copy{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 20px; z-index:1;}
+.hero-banner.hero-fallback{background:linear-gradient(90deg, var(--brass-light) 0%, var(--brass) 45%, var(--navy-softer) 55%, var(--navy) 100%);}
+.hero-banner.hero-fallback .hero-scene{display:none;}
+.hero-eyebrow{font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.22em; color:var(--brass-light); text-shadow:0 2px 10px rgba(0,0,0,0.35); margin-bottom:8px;}
+.hero-title{
+  font-family:'Cinzel',serif; font-weight:700; font-size:clamp(30px,5vw,46px); letter-spacing:0.06em;
+  margin:0 0 8px; background:linear-gradient(90deg, var(--brass-light), var(--brass) 45%, var(--accent-on-dark) 55%, var(--accent-on-dark));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 2px 24px rgba(0,0,0,0.15);
+}
+.hero-sub{font-family:'Fraunces',serif; font-style:italic; font-size:14.5px; color:var(--ink); background:rgba(255,255,255,0.55); backdrop-filter:blur(4px); padding:5px 16px; border-radius:20px; box-shadow:var(--shadow-sm);}
+@media (max-width:640px){
+  .hero-banner{height:170px;}
+  .hero-scene img{object-position:center 42%;}
+  .hero-sub{display:none;}
+}
+
+/* ============================= ORNATE ACCENTS ============================= */
+.btn-primary{position:relative; border:1px solid rgba(var(--brass-rgb),0.5);}
+.btn-icon.badge-icon{
+  border-radius:50%; background:linear-gradient(135deg, rgba(var(--brass-rgb),0.22), rgba(var(--navy-softer-rgb),0.22));
+  border:1px solid rgba(var(--brass-rgb),0.35); color:var(--brass-dark);
+}
+.btn-icon.badge-icon:hover{background:linear-gradient(135deg, rgba(var(--brass-rgb),0.32), rgba(var(--navy-softer-rgb),0.32));}
+.tour-card::before{
+  content:''; position:absolute; top:0; left:14px; right:14px; height:3px; border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg, var(--brass-light), var(--brass), var(--navy-softer));
+  opacity:0.7;
+}
+
 .page-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:14px;}
 .page-title{font-size:30px; font-weight:600; margin:0 0 4px;}
 .page-sub{color:var(--ink-soft); font-size:14.5px; margin:0;}
@@ -806,7 +848,7 @@ input,textarea,select{font-family:inherit;color:inherit;}
   color:var(--paler-on-dark); padding:11px 16px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; transition:all .18s var(--ease);
 }
 .complete-toggle svg{width:15px; height:15px;}
-.complete-toggle.on{background:rgba(var(--teal-light-rgb),0.22); border-color:rgba(var(--teal-light-rgb),0.5); color:#9BE0C2;}
+.complete-toggle.on{background:rgba(var(--teal-light-rgb),0.22); border-color:rgba(var(--teal-light-rgb),0.5); color:var(--teal-light);}
 .practice-summary{max-width:520px; margin:0 auto; text-align:center;}
 .summary-stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:26px 0;}
 .summary-stat{background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px;}
@@ -897,7 +939,7 @@ button:focus-visible, .chip:focus-visible, .tour-card:focus-visible, .nav-item:f
         <span class="kbd-hint">⌘K</span>
       </div>
       <div class="topbar-spacer"></div>
-      <button class="btn btn-ghost btn-icon" data-action="open-theme-picker" aria-label="Change theme" title="Change theme">
+      <button class="btn btn-icon badge-icon" data-action="open-theme-picker" aria-label="Change theme" title="Change theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-1 2-2 0-.6-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="11" r="1.1" fill="currentColor" stroke="none"/></svg>
       </button>
       <button class="btn btn-primary" data-action="new-tour">
@@ -1157,6 +1199,21 @@ function allTags(){
   return Array.from(s).sort();
 }
 
+function heroBannerHtml(){
+  return `
+  <div class="hero-banner">
+    <picture class="hero-scene">
+      <source media="(max-width: 640px)" srcset="hero-mobile.jpg">
+      <img src="hero-wide.jpg" alt="A fairy in a bright enchanted forest facing a witch in a dark storm-lit forest, twin castles in the distance" loading="eager" onerror="this.closest('.hero-banner').classList.add('hero-fallback')">
+    </picture>
+    <div class="hero-copy">
+      <div class="hero-eyebrow">✦ Fairy &amp; Witch ✦</div>
+      <h1 class="hero-title">Waypoint</h1>
+      <div class="hero-sub">Your tours, ready for daylight — or the witching hour.</div>
+    </div>
+  </div>`;
+}
+
 function renderDashboard(){
   let list = state.tours.slice();
   if(state.filterFav) list = list.filter(t=>t.favorite);
@@ -1173,6 +1230,7 @@ function renderDashboard(){
   const tags = allTags();
 
   viewEl.innerHTML = `
+    ${heroBannerHtml()}
     <div class="page-head">
       <div>
         <h1 class="page-title">Your tours</h1>
